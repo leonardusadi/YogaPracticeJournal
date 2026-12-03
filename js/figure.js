@@ -83,7 +83,7 @@ export function solve(p) {
     for (const [side, spec] of deferred) {
       const sh = J['sh' + side];
       let target;
-      if (spec.to === 'floor') target = [sh[0] + (spec.dx ?? 0), ground + HALF];
+      if (spec.to === 'floor') target = [sh[0] + (spec.dx ?? 0), ground + HALF + (spec.dy ?? 0)];
       else target = add(J[spec.to], spec.off ?? [0, 0]);
       let k = spec.k ?? 1;
       if (spec.fit) {
@@ -125,7 +125,8 @@ function propShapes(p, J) {
       out.push({ cls: 'fp', pts: [[back, SEAT], [back, SEAT + 2.4]] });
     } else if (kind === 'box') {
       const x = J[pr[1]][0] + pr[2];
-      const hgt = pr[4] === 'under' ? Math.max(0.3, J[pr[5] ?? pr[1]][1] - HALF) : pr[4];
+      const ref = pr[5] ?? pr[1];
+      const hgt = pr[4] === 'under' ? Math.max(0.3, J[ref][1] - HALF - (ref === 'H' ? LEN.head : 0)) : pr[4];
       out.push({ cls: 'fp', pts: [[x, 0], [x, hgt], [x + pr[3], hgt], [x + pr[3], 0], [x, 0]] });
     }
   }
