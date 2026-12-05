@@ -1190,9 +1190,9 @@ function importBackup() {
       try { store.importJSON(text, mode); rebuildTemplates(); toast('Backup imported'); route(); } catch (e) { toast(e.message); }
     };
     menuSheet('Import backup', [
-      { icon: 'plus', label: 'Add to what is on this phone', run: () => apply('merge') },
-      { icon: 'restart', label: 'Replace everything on this phone', danger: true, run: async () => {
-        if (await dialog({ title: 'Replace everything?', text: 'Sequences and scribbles on this phone will be overwritten by the backup.', ok: 'Replace', danger: true })) apply('replace');
+      { icon: 'plus', label: EMBED ? 'Add to my saved journal' : 'Add to what is on this phone', run: () => apply('merge') },
+      { icon: 'restart', label: EMBED ? 'Replace everything saved here' : 'Replace everything on this phone', danger: true, run: async () => {
+        if (await dialog({ title: 'Replace everything?', text: EMBED ? 'Your saved sequences, notes and scribbles here will be overwritten by the backup.' : 'Sequences and scribbles on this phone will be overwritten by the backup.', ok: 'Replace', danger: true })) apply('replace');
       } },
     ]);
   });
