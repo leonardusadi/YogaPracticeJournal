@@ -25,6 +25,17 @@ keyboard for Japanese: draw in the box, tap a candidate, and it joins the line.
 4. Open it once from the Home Screen while online. From then on it works with
    no connection.
 
+## Claude artifact version
+
+The same app also runs as a Claude artifact, built from this code into
+`artifact/yoga-journal.html` by `python3 tools/build_artifact.py`. That
+version saves sequences, notes and scribbles to the owner's Claude account
+instead of the phone, and has a **Request** button (Asanas tab) and an
+**Adjust shape** button (on each asana) that ask Claude to draw a new asana
+or redraw one. It needs a connection and a Claude sign-in; the GitHub version
+remains the offline one. The two keep separate data; move it across with
+Export and Import.
+
 ## Your data
 
 Sequences, journal notes and scribbles are saved in the app's storage on the phone only.

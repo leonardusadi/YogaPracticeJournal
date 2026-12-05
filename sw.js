@@ -1,6 +1,6 @@
 // Offline support: every file the app needs is stored on the device at
 // install time. Bump VERSION whenever the app's files change.
-const VERSION = 'ypj-1.6.0';
+const VERSION = 'ypj-1.7.0';
 const FILES = [
   './',
   'index.html',
@@ -12,6 +12,8 @@ const FILES = [
   'js/recognizer.js',
   'js/pad.js',
   'js/store.js',
+  'js/ai.js',
+  'js/cloud.js',
   'icons/icon-180.png',
   'icons/icon-192.png',
   'icons/icon-512.png',

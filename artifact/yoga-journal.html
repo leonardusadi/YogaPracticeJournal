@@ -1,0 +1,2987 @@
+<title>Yoga Practice Journal</title>
+<style>
+:root {
+  --bg: #f5f0e6;
+  --card: #fffdf8;
+  --ink: #2b2a33;
+  --muted: #7b7785;
+  --line: #e2dacb;
+  --accent: #b9502b;
+  --accent-ink: #fffdf8;
+  --accent-soft: #f4dfd3;
+  --danger: #b3261e;
+  --fig-body: #33323c;
+  --fig-near: #4d4b58;
+  --fig-far: #a8a4ae;
+  --floor: #cfc5b3;
+  --prop: #a8977c;
+  --gap: var(--card);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17161b;
+    --card: #222027;
+    --ink: #ece8df;
+    --muted: #9c98a5;
+    --line: #35323c;
+    --accent: #e8845e;
+    --accent-ink: #1b1512;
+    --accent-soft: #3a2a24;
+    --danger: #ff8a80;
+    --fig-body: #ebe6da;
+    --fig-near: #cdc8bb;
+    --fig-far: #716d79;
+    --floor: #4a4651;
+    --prop: #857c8f;
+  }
+}
+:root[data-theme="dark"] {
+    --bg: #17161b;
+    --card: #222027;
+    --ink: #ece8df;
+    --muted: #9c98a5;
+    --line: #35323c;
+    --accent: #e8845e;
+    --accent-ink: #1b1512;
+    --accent-soft: #3a2a24;
+    --danger: #ff8a80;
+    --fig-body: #ebe6da;
+    --fig-near: #cdc8bb;
+    --fig-far: #716d79;
+    --floor: #4a4651;
+    --prop: #857c8f;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.4 var(--sans);
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+input[type=search] { -webkit-appearance: none; appearance: none; }
+input[type=search]::-webkit-search-cancel-button { display: none; }
+input, textarea { -webkit-user-select: text; user-select: text; font: inherit; color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+
+#app { height: 100%; display: flex; flex-direction: column; }
+.view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 16px 24px; }
+
+/* figures */
+.fig { display: block; width: 100%; height: 100%; }
+.fk { fill: none; stroke: var(--fig-body); stroke-linecap: round; stroke-linejoin: round; }
+.fh { fill: var(--gap); stroke: var(--fig-body); }
+.fd { fill: var(--fig-body); stroke: none; }
+.fw { fill: none; stroke: var(--prop); stroke-width: 0.22; stroke-linecap: round; }
+.fp { fill: none; stroke: var(--prop); stroke-width: 0.2; stroke-linecap: round; stroke-linejoin: round; }
+.fr { fill: none; stroke: var(--prop); stroke-width: 0.13; stroke-linecap: round; }
+.fs { fill: none; stroke: var(--fig-body); stroke-linecap: round; stroke-linejoin: round; }
+
+/* icons & buttons */
+.ic { display: inline-flex; align-items: center; justify-content: center; }
+.ic svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.iconbtn { width: 44px; height: 44px; border-radius: 22px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.iconbtn:active { background: var(--line); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 0 18px; border-radius: 14px;
+  background: var(--card); border: 1px solid var(--line); font-weight: 600;
+}
+.btn:active { transform: scale(0.98); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.danger { color: var(--danger); }
+.btn.small { min-height: 38px; padding: 0 12px; border-radius: 11px; font-size: 14px; }
+.btn[disabled] { opacity: 0.4; }
+.row { display: flex; gap: 10px; align-items: center; }
+.grow { flex: 1; min-width: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+/* header */
+.top {
+  padding: calc(var(--safe-t) + 6px) 8px 6px; display: flex; align-items: center; gap: 4px; flex: none;
+}
+.top.big { padding: calc(var(--safe-t) + 18px) 16px 8px; align-items: flex-end; }
+.top h1 { font-size: 30px; line-height: 1.1; }
+.top h2 { font-size: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.title-input {
+  flex: 1; min-width: 0; border: 0; background: transparent; font: 600 19px var(--serif);
+  padding: 8px 6px; border-radius: 10px; outline: none;
+}
+.title-input:focus { background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+
+/* tab bar */
+.tabs {
+  flex: none; display: flex; border-top: 1px solid var(--line); background: var(--card);
+  padding-bottom: var(--safe-b);
+}
+.tabs button { flex: 1; padding: 8px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: var(--muted); }
+.tabs button.on { color: var(--accent); }
+
+/* segmented */
+.seg { display: inline-flex; background: var(--line); border-radius: 11px; padding: 3px; }
+.seg button { padding: 6px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+
+/* home */
+.cards { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; padding-bottom: 96px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 8px 12px 16px; }
+.card:active { background: color-mix(in srgb, var(--card) 92%, var(--ink)); }
+.card h3 { font-size: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card .meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.thumbs { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 8px; align-items: center; overflow: hidden; max-height: 78px; }
+.thumbs > div { width: 38px; height: 38px; flex: none; }
+.thumbs .more { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--muted); }
+.fab {
+  position: absolute; right: 18px; bottom: calc(var(--safe-b) + 74px);
+  height: 54px; padding: 0 20px 0 16px; border-radius: 27px; background: var(--accent); color: var(--accent-ink);
+  display: flex; align-items: center; gap: 8px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.22);
+}
+.empty { --gap: var(--bg); text-align: center; color: var(--muted); padding: 48px 24px; }
+.empty .fig { width: 150px; height: 150px; margin: 0 auto 8px; opacity: 0.8; }
+.empty h3 { color: var(--ink); font-size: 21px; margin-bottom: 6px; }
+
+/* asana grid */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 10px; flex: none; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; padding: 7px 13px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--muted); }
+.chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.search { margin: 0 16px 8px; flex: none; position: relative; }
+.search input { width: 100%; height: 42px; border-radius: 13px; border: 1px solid var(--line); background: var(--card); padding: 0 12px 0 40px; outline: none; }
+.search .ic { position: absolute; left: 11px; top: 10px; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (min-width: 560px) { .grid { grid-template-columns: repeat(5, 1fr); } }
+.acard { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 6px 6px 8px; text-align: center; position: relative; display: flex; flex-direction: column; }
+.acard .figbox { aspect-ratio: 1; }
+.acard .nm { font-size: 11.5px; line-height: 1.2; font-weight: 600; margin-top: 2px; overflow-wrap: anywhere; }
+.acard .badge { position: absolute; top: 6px; right: 6px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 700; line-height: 18px; padding: 0 5px; }
+.cathead { font: 600 14px var(--sans); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 16px 2px 8px; }
+
+/* composer */
+.strip { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 12px 10px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px 4px; }
+.tile { width: 66px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 3px 3px 5px; text-align: center; position: relative; touch-action: pan-y; }
+.tile .figbox { width: 58px; height: 58px; }
+.tile .nm { font-size: 9.5px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; height: 33px; overflow: hidden; overflow-wrap: anywhere; }
+.tile .num { position: absolute; top: 2px; left: 5px; font-size: 9px; color: var(--muted); font-weight: 700; }
+.tile .dots { position: absolute; top: 3px; right: 4px; display: flex; gap: 2px; }
+.tile .dots i { width: 5px; height: 5px; border-radius: 3px; background: var(--accent); display: block; }
+.tile.placeholder { opacity: 0.25; }
+.tile.ghost { position: fixed; z-index: 50; pointer-events: none; box-shadow: 0 10px 24px rgba(0,0,0,.3); transform: scale(1.08); margin: 0; }
+.caret { width: 3px; height: 95px; border-radius: 2px; background: var(--accent); animation: blink 1.1s steps(2, start) infinite; flex: none; }
+@keyframes blink { to { visibility: hidden; } }
+.strip-hint { width: 100%; color: var(--muted); text-align: center; padding: 28px 20px 0; font-size: 15px; }
+.inserting { flex: none; margin: 0 12px 6px; padding: 6px 12px; border-radius: 10px; background: var(--accent-soft); font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+.inserting button { font-weight: 700; color: var(--accent); }
+
+.cands { flex: none; height: 108px; display: flex; gap: 6px; overflow-x: auto; padding: 6px 12px; border-top: 1px solid var(--line); background: var(--card); scrollbar-width: none; align-items: stretch; }
+.cands::-webkit-scrollbar { display: none; }
+.cand { flex: none; width: 72px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); padding: 2px 3px 4px; text-align: center; --gap: var(--bg); }
+.cand:first-child { border-color: var(--accent); background: var(--accent-soft); --gap: var(--accent-soft); }
+.cand:active { transform: scale(0.96); }
+.cand .figbox { width: 52px; height: 52px; margin: 0 auto; }
+.cand .nm { font-size: 9.5px; line-height: 1.12; font-weight: 600; letter-spacing: -0.02em; height: 32px; overflow: hidden; overflow-wrap: anywhere; }
+.cands .hint { margin: auto; color: var(--muted); font-size: 14px; text-align: center; padding: 0 12px; }
+
+.padwrap { flex: none; position: relative; background: var(--card); padding: 0 12px calc(var(--safe-b) + 10px); }
+.pad { display: block; width: 100%; height: min(38vh, 300px); border-radius: 16px; background: var(--bg); border: 1px dashed var(--line); touch-action: none; color: var(--ink); }
+.pad.short { height: min(30vh, 230px); }
+.padtools { position: absolute; right: 18px; top: 6px; display: flex; gap: 2px; }
+.padtools.left { right: auto; left: 18px; }
+.padtools .iconbtn { color: var(--muted); }
+.padtools .lbl { height: 44px; padding: 0 12px 0 8px; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); border-radius: 22px; }
+.padtools .lbl:active { background: var(--line); }
+
+/* overview */
+.actions { display: flex; gap: 8px; padding: 2px 16px 10px; flex: none; }
+.actions .btn { flex: 1; padding: 0 8px; }
+.flow { --cols: 4; display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 10px 14px; padding: 4px 4px 16px; }
+.ftile { position: relative; text-align: center; min-width: 0; --gap: var(--bg); }
+.ftile .figbox { aspect-ratio: 1; }
+.ftile .nm { font-size: clamp(8.5px, calc(46px / var(--cols)), 13px); line-height: 1.15; font-weight: 600; overflow-wrap: anywhere; }
+.ftile .sub { font-size: clamp(8px, calc(40px / var(--cols)), 11px); color: var(--muted); line-height: 1.2; overflow-wrap: anywhere; }
+.ftile:not(:last-child)::after {
+  content: ""; position: absolute; right: -12px; top: calc(50% - 16px); width: 9px; height: 9px;
+  border-top: 2px solid var(--accent); border-right: 2px solid var(--accent); transform: rotate(45deg) scale(0.8);
+}
+
+/* sheets */
+#layer:empty { display: none; }
+.backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.42); z-index: 20; display: flex; align-items: flex-end; justify-content: center; animation: fade .18s ease; }
+.sheet {
+  width: 100%; max-width: 640px; max-height: 92%; background: var(--bg); border-radius: 22px 22px 0 0;
+  display: flex; flex-direction: column; animation: up .22s cubic-bezier(.2,.8,.2,1); padding-bottom: var(--safe-b);
+}
+.sheet.full { height: 92%; }
+.sheet .grab { width: 38px; height: 5px; border-radius: 3px; background: var(--line); margin: 8px auto 2px; flex: none; }
+.sheet .shead { display: flex; align-items: center; padding: 4px 8px 6px 18px; flex: none; }
+.sheet .sbody { padding: 0 18px 18px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; min-height: 0; }
+.sheet .sbody.flush { padding: 0; display: flex; flex-direction: column; }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+@keyframes fade { from { opacity: 0; } }
+.menu { display: flex; flex-direction: column; gap: 8px; }
+.menu .btn { justify-content: flex-start; }
+.dialog { margin: auto; width: min(88%, 380px); background: var(--bg); border-radius: 20px; padding: 20px; animation: up .2s ease; }
+.dialog h3 { font-size: 20px; margin-bottom: 6px; }
+.dialog input { width: 100%; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); padding: 0 12px; margin: 10px 0 4px; outline: none; }
+.dialog .row { margin-top: 16px; justify-content: flex-end; }
+.field { margin-top: 16px; }
+.field > label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.field input[type=text] { width: 100%; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); padding: 0 12px; outline: none; }
+.stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.stepper button { width: 44px; height: 42px; font-size: 22px; font-weight: 600; }
+.stepper span { min-width: 64px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hero { display: flex; gap: 14px; align-items: center; }
+.hero .figbox { width: 112px; height: 112px; flex: none; background: var(--card); border-radius: 16px; border: 1px solid var(--line); }
+.hero h3 { font-size: 21px; line-height: 1.15; overflow-wrap: anywhere; }
+.samples { display: flex; gap: 8px; flex-wrap: wrap; }
+.sample { width: 64px; height: 64px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); position: relative; padding: 4px; }
+.sample button { position: absolute; top: -7px; right: -7px; width: 24px; height: 24px; border-radius: 12px; background: var(--ink); color: var(--bg); display: flex; align-items: center; justify-content: center; }
+.sample button svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 3; stroke-linecap: round; }
+
+/* settings */
+.group { background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin-top: 14px; overflow: hidden; }
+.group .item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 56px; }
+.group .item + .item { border-top: 1px solid var(--line); }
+.group .item .t { font-weight: 600; }
+.group .item .d { font-size: 13px; color: var(--muted); }
+.switch { width: 50px; height: 30px; border-radius: 15px; background: var(--line); position: relative; flex: none; transition: background .15s; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .15s; }
+.switch.on { background: var(--accent); }
+.switch.on::after { transform: translateX(20px); }
+.note { font-size: 13px; color: var(--muted); padding: 10px 4px 0; }
+
+/* play */
+.play { position: fixed; inset: 0; z-index: 10; background: var(--bg); display: flex; flex-direction: column; --gap: var(--bg); }
+.play .ptop { display: flex; align-items: center; padding: calc(var(--safe-t) + 6px) 8px 0; gap: 4px; }
+.play .ptop .mid { flex: 1; min-width: 0; text-align: center; }
+.play .ptop .mid b { display: block; font: 600 16px var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.play .ptop .mid span { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { display: flex; gap: 3px; padding: 8px 16px 0; }
+.bar i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+.bar i.on { background: var(--accent); }
+.stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 8px 20px; position: relative; }
+.stage .figbox { height: 100%; aspect-ratio: 1; max-width: 100%; }
+.stage .tap { position: absolute; top: 0; bottom: 0; width: 35%; }
+.stage .tap.l { left: 0; } .stage .tap.r { right: 0; width: 65%; }
+.caption { text-align: center; padding: 0 20px 6px; min-height: 104px; }
+.caption h2 { font-size: 27px; line-height: 1.12; overflow-wrap: anywhere; }
+.caption .en { color: var(--muted); margin-top: 2px; }
+.pill { display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 13px; }
+.caption .nt { margin-top: 8px; font-size: 15px; }
+.pctl { display: flex; align-items: center; justify-content: space-between; padding: 6px 24px calc(var(--safe-b) + 18px); }
+.pctl .nav { width: 60px; height: 60px; border-radius: 30px; background: var(--card); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; }
+.pctl .nav[disabled] { opacity: 0.3; }
+.pctl .nav svg { width: 26px; height: 26px; }
+.clock { width: 92px; height: 92px; position: relative; display: flex; align-items: center; justify-content: center; }
+.clock svg.ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+.clock circle { fill: none; stroke-width: 5; }
+.clock .trk { stroke: var(--line); }
+.clock .arc { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .25s linear; }
+.clock .secs { font: 700 24px var(--sans); font-variant-numeric: tabular-nums; line-height: 1; }
+.clock .state { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; margin-top: 3px; }
+.clock .inner { text-align: center; }
+.done { margin: auto; text-align: center; padding: 24px; }
+.done h2 { font-size: 30px; margin-bottom: 6px; }
+.done .row { justify-content: center; margin-top: 22px; }
+
+.toast { position: fixed; left: 50%; bottom: calc(var(--safe-b) + 96px); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 60; animation: up .2s ease; max-width: 86%; text-align: center; }
+
+/* journal */
+.jcard { padding: 12px 14px; }
+.jdate { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.jtext { margin-top: 4px; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.hash { color: var(--accent); font-weight: 600; }
+.jfigs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+.jfig { width: 44px; height: 44px; border-radius: 11px; background: var(--bg); border: 1px solid var(--line); padding: 2px; --gap: var(--bg); }
+.jfig:active { transform: scale(0.94); }
+.jedit { padding-top: 4px; }
+.jedit input[type=date] { height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); padding: 0 12px; outline: none; font-size: 16px; min-width: 10em; -webkit-appearance: none; appearance: none; }
+.jarea { display: block; width: 100%; min-height: 180px; margin-top: 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); padding: 12px 14px; outline: none; resize: none; font-size: 16px; line-height: 1.45; }
+.jarea:focus, .jedit input[type=date]:focus { border-color: var(--accent); }
+.sample[role=button] { cursor: pointer; }
+.sample.add { display: flex; align-items: center; justify-content: center; border-style: dashed; color: var(--accent); background: none; }
+.sample.add svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+.nlist { display: flex; flex-direction: column; gap: 6px; }
+.nrow { display: block; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; }
+.nrow b { display: block; font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+.nrow span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nrow:active { background: var(--line); }
+
+/* Claude requests (artifact version only) */
+.ai-only { display: none !important; }
+body.ai .ai-only { display: inline-flex !important; }
+.row.wrap { flex-wrap: wrap; }
+.reqstatus { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); font-size: 14px; }
+.reqresult { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.compare { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; text-align: center; }
+.compare .figbox { aspect-ratio: 1; background: var(--card); border: 1px solid var(--line); border-radius: 16px; max-height: 300px; margin: 0 auto; width: 100%; }
+.compare .arrow { color: var(--accent); }
+.compare .arrow svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.field select { width: 100%; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); padding: 0 10px; font: inherit; font-size: 16px; }
+.check { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; align-self: flex-end; height: 44px; }
+.check input { width: 22px; height: 22px; accent-color: var(--accent); }
+.field > label.check { text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--ink); margin-bottom: 0; }
+
+/* artifact viewer: the page frame already clears the phone's top and bottom bars */
+:root { --safe-t: 0px; --safe-b: 0px; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+.play, .backdrop, .toast { --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px); }
+
+</style>
+<div id="app"></div>
+<div id="layer"></div>
+<script>
+'use strict';
+{
+// ---- figure.js
+const __m_figure = (() => {
+
+// Figure engine: turns a compact pose description (joint angles) into
+// a drawn mannequin (SVG) and into plain skeleton strokes for the recognizer.
+//
+// Angles are degrees, 0 = right, 90 = up. Side-view figures face right.
+// A segment is either a number (angle) or [angle, lengthScale] for foreshortening.
+
+const LEN = { s1: 1.45, s2: 1.45, neck: 1.15, head: 0.85, ua: 1.95, fa: 2.05, th: 2.35, sh: 2.25, ft: 0.8 };
+const LINE = 0.26; // stroke width, in figure units
+const HALF = LINE / 2;
+const NOSE = 0.38; // length of the nose tick
+
+const rad = (d) => (d * Math.PI) / 180;
+const vec = (deg, len = 1) => [Math.cos(rad(deg)) * len, Math.sin(rad(deg)) * len];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const seg = (s) => (Array.isArray(s) ? s : [s, 1]);
+
+function ik(shoulder, target, l1, l2, bend) {
+  const dx = target[0] - shoulder[0];
+  const dy = target[1] - shoulder[1];
+  const dist = Math.hypot(dx, dy) || 1e-6;
+  const base = Math.atan2(dy, dx);
+  const d = Math.min(Math.max(dist, Math.abs(l1 - l2) + 1e-3), l1 + l2 - 1e-3);
+  const cosA = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d);
+  const a = base + bend * Math.acos(Math.min(1, Math.max(-1, cosA)));
+  const elbow = [shoulder[0] + Math.cos(a) * l1, shoulder[1] + Math.sin(a) * l1];
+  const hx = target[0] - elbow[0];
+  const hy = target[1] - elbow[1];
+  const hl = Math.hypot(hx, hy) || 1e-6;
+  return [elbow, [elbow[0] + (hx / hl) * l2, elbow[1] + (hy / hl) * l2]];
+}
+
+// Solve a pose description into joint positions (y up, ground at y = 0).
+function solve(p) {
+  const front = p.v === 'f';
+  const sw = p.sw ?? 0;
+  const hw = p.hw ?? (front ? 0.2 : 0);
+  const J = {};
+  const s = p.s ?? [90, 90];
+  const [a1, k1] = seg(s[0]);
+  const [a2, k2] = seg(s[1]);
+  J.P = [0, 0];
+  J.M = add(J.P, vec(a1, LEN.s1 * k1));
+  J.C = add(J.M, vec(a2, LEN.s2 * k2));
+  const [ha, hk] = seg(p.h ?? a2);
+  J.H = add(J.C, vec(ha, LEN.neck * hk));
+  J.shL = add(J.C, vec(a2 + 90, sw));
+  J.shR = add(J.C, vec(a2 - 90, sw));
+  const pt = p.pt ?? 0;
+  J.hipL = add(J.P, vec(pt + 180, hw));
+  J.hipR = add(J.P, vec(pt, hw));
+
+  for (const side of ['L', 'R']) {
+    const spec = p['l' + side] ?? p.l ?? [-90, -90];
+    const [ta, tk] = seg(spec[0]);
+    const [sa, sk] = seg(spec[1]);
+    const footDefault = front ? [side === 'L' ? -160 : -20, 0.5] : 0;
+    const [fa, fk] = seg(spec[2] ?? footDefault);
+    J['knee' + side] = add(J['hip' + side], vec(ta, LEN.th * tk));
+    J['ankle' + side] = add(J['knee' + side], vec(sa, LEN.sh * sk));
+    J['toe' + side] = add(J['ankle' + side], vec(fa, LEN.ft * fk));
+  }
+
+  const armSpec = (side) => p['a' + side] ?? p.a ?? (front ? (side === 'L' ? [-107, -100] : [-73, -80]) : [-90, -90]);
+  const deferred = [];
+  for (const side of ['L', 'R']) {
+    const spec = armSpec(side);
+    if (Array.isArray(spec)) {
+      const [ua, uk] = seg(spec[0]);
+      const [fa, fk] = seg(spec[1]);
+      J['elbow' + side] = add(J['sh' + side], vec(ua, LEN.ua * uk));
+      J['hand' + side] = add(J['elbow' + side], vec(fa, LEN.fa * fk));
+    } else deferred.push([side, spec]);
+  }
+
+  const lowest = () => {
+    let m = Infinity;
+    for (const [key, pt2] of Object.entries(J)) m = Math.min(m, pt2[1] - (key === 'H' ? LEN.head : HALF));
+    return m;
+  };
+
+  if (deferred.length) {
+    const ground = lowest();
+    for (const [side, spec] of deferred) {
+      const sh = J['sh' + side];
+      let target;
+      if (spec.to === 'floor') target = [sh[0] + (spec.dx ?? 0), ground + HALF + (spec.dy ?? 0)];
+      else target = add(J[spec.to], spec.off ?? [0, 0]);
+      let k = spec.k ?? 1;
+      if (spec.fit) {
+        const dist = Math.hypot(target[0] - sh[0], target[1] - sh[1]);
+        k = Math.min(1, Math.max(0.3, (dist / (LEN.ua + LEN.fa)) * 1.015));
+      }
+      const [e, hnd] = ik(sh, target, LEN.ua * k, LEN.fa * k, spec.b ?? 1);
+      J['elbow' + side] = e;
+      J['hand' + side] = hnd;
+    }
+  }
+
+  const g = lowest() - (p.lift ?? 0); // lift: hang this far above the floor
+  for (const key of Object.keys(J)) J[key] = [J[key][0], J[key][1] - g];
+  return J;
+}
+
+// Props (wall, chair, ropes, bolsters and blocks) as polylines in pose space.
+// A point is [joint, dx, dy], or ['m', xJoint, dx, yJoint, dy] to take x and y
+// from different joints.
+const SEAT = 2.4;
+function propShapes(p, J) {
+  const out = [];
+  const pt = (s) => (s[0] === 'm' ? [J[s[1]][0] + s[2], J[s[3]][1] + s[4]] : [J[s[0]][0] + (s[1] ?? 0), J[s[0]][1] + (s[2] ?? 0)]);
+  let top = 0;
+  for (const q of Object.values(J)) top = Math.max(top, q[1]);
+  for (const pr of p.props ?? []) {
+    const kind = pr[0];
+    if (kind === 'wall') {
+      const x = J[pr[1]][0] + pr[2];
+      out.push({ cls: 'fw', pts: [[x, 0], [x, Math.max(top + 0.9, 5.5)]] });
+    } else if (kind === 'rope') {
+      out.push({ cls: 'fr', pts: [pt(pr[1]), pt(pr[2])] });
+    } else if (kind === 'chair') {
+      const cx = J[pr[1]][0] + pr[2];
+      const a = cx - 1.15, b = cx + 1.15;
+      const back = (pr[3] ?? 1) > 0 ? b : a;
+      out.push({ cls: 'fp', pts: [[a, 0], [a, SEAT], [b, SEAT], [b, 0]] });
+      out.push({ cls: 'fp', pts: [[back, SEAT], [back, SEAT + 2.4]] });
+    } else if (kind === 'box') {
+      const x = J[pr[1]][0] + pr[2];
+      const ref = pr[5] ?? pr[1];
+      const hgt = pr[4] === 'under' ? Math.max(0.3, J[ref][1] - HALF - (ref === 'H' ? LEN.head : 0)) : pr[4];
+      out.push({ cls: 'fp', pts: [[x, 0], [x, hgt], [x + pr[3], hgt], [x + pr[3], 0], [x, 0]] });
+    }
+  }
+  return out;
+}
+
+// --- drawing ---------------------------------------------------------------
+
+function bounds(J, shapes = []) {
+  let x0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const sh of shapes) for (const q of sh.pts) {
+    x0 = Math.min(x0, q[0] - HALF);
+    x1 = Math.max(x1, q[0] + HALF);
+    y1 = Math.max(y1, q[1] + HALF);
+  }
+  for (const [k, pt] of Object.entries(J)) {
+    const r = k === 'H' ? LEN.head + HALF + NOSE : HALF;
+    x0 = Math.min(x0, pt[0] - r);
+    x1 = Math.max(x1, pt[0] + r);
+    y1 = Math.max(y1, pt[1] + r);
+  }
+  return { x0, x1, y1 };
+}
+
+// Returns an SVG string for a pose: a line stick figure with an open round
+// head and tick feet. opts.mirror flips left/right.
+function poseSVG(p, opts = {}) {
+  const J = solve(p);
+  const shapes = propShapes(p, J);
+  const { x0, x1, y1 } = bounds(J, shapes);
+  const w = x1 - x0;
+  const hgt = y1;
+  const size = Math.max(w, hgt, 6.6) + 1.0;
+  const ox = (size - w) / 2 - x0;
+  const oy = (size + hgt) / 2; // screen y of the ground
+  const S = (pt) => [pt[0] + ox, oy - pt[1]];
+  const f = (n) => n.toFixed(2);
+  const line = (...pts) => pts.map((pt, i) => { const q = S(pt); return `${i ? 'L' : 'M'}${f(q[0])} ${f(q[1])}`; }).join('');
+
+  // spine: a smooth curve from the pelvis through the waist to the neck
+  const P = S(J.P), M = S(J.M), C = S(J.C);
+  const ctrl = [2 * M[0] - (P[0] + C[0]) / 2, 2 * M[1] - (P[1] + C[1]) / 2];
+  let d = `M${f(P[0])} ${f(P[1])}Q${f(ctrl[0])} ${f(ctrl[1])} ${f(C[0])} ${f(C[1])}`;
+  d += line(J.C, J.H) + line(J.hipL, J.hipR) + line(J.shL, J.shR);
+  for (const sd of ['L', 'R']) {
+    d += line(J['hip' + sd], J['knee' + sd], J['ankle' + sd], J['toe' + sd]);
+    d += line(J['sh' + sd], J['elbow' + sd], J['hand' + sd]);
+  }
+  const H = S(J.H);
+  // nose: shows which way the figure faces. Side views face along the body's
+  // front; front and top views face the viewer (a dot) unless the pose says
+  // where the head is turned (p.n = angle, or null for a hidden face).
+  const headAngle = seg(p.h ?? seg((p.s ?? [90, 90])[1])[0])[0];
+  const facing = p.n !== undefined ? p.n : p.v === 'f' ? 'c' : headAngle - 90;
+  let nose = '';
+  if (facing === 'c') nose = `<circle class="fd" cx="${f(H[0])}" cy="${f(H[1])}" r="0.17"/>`;
+  else if (facing !== null) nose = `<path class="fk" d="${line(add(J.H, vec(facing, LEN.head)), add(J.H, vec(facing, LEN.head + NOSE)))}"/>`;
+  const props = shapes.map((sh) => `<path class="${sh.cls}" d="${line(...sh.pts)}"/>`).join('');
+  const flip = opts.mirror ? ` transform="translate(${f(size)} 0) scale(-1 1)"` : '';
+  return `<svg class="fig" viewBox="0 0 ${f(size)} ${f(size)}" aria-hidden="true"><g${flip} stroke-width="${LINE}">${props}` +
+    `<path class="fk" d="${d}"/><circle class="fh" cx="${f(H[0])}" cy="${f(H[1])}" r="${LEN.head}"/>${nose}</g></svg>`;
+}
+
+// Plain skeleton as strokes (screen coords, y down) for seeding the recognizer.
+function poseStrokes(p, { head = true, props = false } = {}) {
+  const J = solve(p);
+  const S = (pt) => [pt[0], -pt[1]];
+  const strokes = [];
+  const same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.25;
+  const neckEnd = add(J.H, vec(seg(p.h ?? seg((p.s ?? [90, 90])[1])[0])[0] + 180, LEN.head));
+  strokes.push([J.P, J.M, J.C, neckEnd].map(S));
+  const limbs = [];
+  for (const sd of ['L', 'R']) {
+    limbs.push([J['hip' + sd], J['knee' + sd], J['ankle' + sd]]);
+    limbs.push([J['sh' + sd], J['elbow' + sd], J['hand' + sd]]);
+  }
+  const kept = [];
+  for (const l of limbs) {
+    if (kept.some((q) => q.every((pt, i) => same(pt, l[i])))) continue;
+    kept.push(l);
+    strokes.push(l.map(S));
+  }
+  if (head) {
+    const c = [];
+    for (let i = 0; i <= 14; i++) c.push(S(add(J.H, vec((i / 14) * 360, LEN.head))));
+    strokes.push(c);
+  }
+  if (props) for (const sh of propShapes(p, J)) strokes.push(sh.pts.map(S));
+  return strokes;
+}
+
+// Free-hand strokes (custom asanas, saved scribbles) as an SVG thumbnail.
+function strokesSVG(strokes, opts = {}) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const st of strokes) for (const [x, y] of st) {
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  if (!isFinite(x0)) return '<svg class="fig" viewBox="0 0 10 10"></svg>';
+  const span = Math.max(x1 - x0, y1 - y0, 1);
+  const pad = span * 0.14;
+  const size = span + pad * 2;
+  const ox = (size - (x1 - x0)) / 2 - x0;
+  const oy = (size - (y1 - y0)) / 2 - y0;
+  const sw = size * (opts.weight ?? 0.045);
+  let d = '';
+  for (const st of strokes) {
+    st.forEach(([x, y], i) => { d += `${i ? 'L' : 'M'}${(x + ox).toFixed(1)} ${(y + oy).toFixed(1)}`; });
+    if (st.length === 1) d += 'l0.01 0';
+  }
+  const flip = opts.mirror ? ` transform="translate(${size.toFixed(1)} 0) scale(-1 1)"` : '';
+  return `<svg class="fig" viewBox="0 0 ${size.toFixed(1)} ${size.toFixed(1)}" aria-hidden="true"><path${flip} class="fs" style="stroke-width:${sw.toFixed(2)}" d="${d}"/></svg>`;
+}
+
+return { solve, poseSVG, poseStrokes, strokesSVG };
+})();
+
+// ---- asanas.js
+const __m_asanas = (() => {
+
+// The built-in asana library. Each entry: [id, Sanskrit name, English name,
+// category, sided?, pose]. Pose format is documented in figure.js.
+
+const CATEGORIES = [
+  ['standing', 'Standing'],
+  ['seated', 'Seated'],
+  ['forward', 'Forward bends'],
+  ['twist', 'Twists'],
+  ['arm', 'Arms & core'],
+  ['backbend', 'Backbends'],
+  ['inversion', 'Inversions'],
+  ['supine', 'Supine & restorative'],
+  ['props', 'Wall, chair & ropes'],
+  ['custom', 'My asanas'],
+];
+
+const UP_L = [128, 57];
+const UP_R = [52, 123];
+const CROSS_L = [[-162, 0.85], [-12, 0.95], [20, 0.35]];
+const CROSS_R = [[-18, 0.85], [-168, 0.95], [160, 0.35]];
+const WIDE_L = [-125, -125, [-160, 0.6]];
+const WIDE_R = [-55, -55, 0];
+const LUNGE_L = [-146, -146, [-160, 0.6]];
+const LUNGE_R = [-8, -90, 0];
+
+const A = [
+  // ---- standing ----
+  ['tadasana', 'Tadasana', 'Mountain pose', 'standing', 0,
+    { v: 'f', lL: [-91, -90], lR: [-89, -90] }],
+  ['urdhva_hastasana', 'Urdhva Hastasana', 'Arms overhead', 'standing', 0,
+    { v: 'f', lL: [-91, -90], lR: [-89, -90], aL: [120, 82], aR: [60, 98] }],
+  ['urdhva_baddhanguliyasana', 'Urdhva Baddhanguliyasana', 'Interlocked fingers overhead', 'standing', 0,
+    { v: 'f', lL: [-91, -90], lR: [-89, -90], aL: UP_L, aR: UP_R }],
+  ['paschima_namaskarasana', 'Paschima Namaskarasana', 'Reverse prayer', 'standing', 0,
+    { v: 'f', lL: [-91, -90], lR: [-89, -90], aL: [[-128, 0.8], [8, 0.6]], aR: [[-52, 0.8], [172, 0.6]] }],
+  ['vrksasana', 'Vrksasana', 'Tree pose', 'standing', 1,
+    { v: 'f', lL: [-90, -90], lR: [-35, [172, 0.84], [-90, 0.4]], aL: UP_L, aR: UP_R }],
+  ['utkatasana', 'Utkatasana', 'Chair pose', 'standing', 0,
+    { s: [72, 68], h: 68, a: [66, 66], l: [-35, -110, 0] }],
+  ['utthita_trikonasana', 'Utthita Trikonasana', 'Triangle pose', 'standing', 1,
+    { v: 'f', lL: WIDE_L, lR: WIDE_R, s: [34, 24], h: 24, aL: [92, 92], aR: [-88, -88], n: 114 }],
+  ['utthita_parsvakonasana', 'Utthita Parsvakonasana', 'Extended side angle', 'standing', 1,
+    { v: 'f', lL: LUNGE_L, lR: LUNGE_R, s: [48, 40], h: 44, aL: [36, 36], aR: { to: 'floor', dx: 0.4, fit: 1 }, n: 130 }],
+  ['virabhadrasana_1', 'Virabhadrasana I', 'Warrior I', 'standing', 1,
+    { s: [90, 94], h: 98, a: [92, 92], lR: [-8, -90, 0], lL: [-145, -145, 0] }],
+  ['virabhadrasana_2', 'Virabhadrasana II', 'Warrior II', 'standing', 1,
+    { v: 'f', lL: LUNGE_L, lR: LUNGE_R, aL: [180, 180], aR: [0, 0], n: 0 }],
+  ['virabhadrasana_3', 'Virabhadrasana III', 'Warrior III', 'standing', 1,
+    { s: [0, 0], h: 8, a: [0, 0], lR: [-90, -90, 0], lL: [180, 180, [-90, 0.8]] }],
+  ['ardha_chandrasana', 'Ardha Chandrasana', 'Half moon', 'standing', 1,
+    { v: 'f', s: [-8, -12], h: -6, lR: [-90, -90, 0], lL: [176, 176, [-90, 0.6]], aL: [90, 90], aR: { to: 'floor', dx: 0.2, fit: 1 }, n: 84 }],
+  ['parivrtta_trikonasana', 'Parivrtta Trikonasana', 'Revolved triangle', 'standing', 1,
+    { v: 'f', lL: [-118, -118, [-160, 0.6]], lR: [-62, -62, 0], s: [2, -8], h: 0, aL: [92, 92], aR: { to: 'floor', dx: 0.3, fit: 1 }, n: 90 }],
+  ['parivrtta_parsvakonasana', 'Parivrtta Parsvakonasana', 'Revolved side angle', 'standing', 1,
+    { s: [36, 30], h: 30, lR: [-8, -90, 0], lL: [-146, -146, [-60, 0.7]], aR: [30, 30], aL: { to: 'floor', dx: 0.2, fit: 1 }, n: 120 }],
+  ['parsvottanasana', 'Parsvottanasana', 'Intense side stretch', 'standing', 1,
+    { s: [-52, -74], h: -82, lR: [-68, -68, 0], lL: [-112, -112, 0], a: { to: 'floor', dx: 0.5, fit: 1 } }],
+  ['prasarita_padottanasana', 'Prasarita Padottanasana', 'Wide-legged forward bend', 'standing', 0,
+    { v: 'f', lL: WIDE_L, lR: [-55, -55, [-20, 0.6]], s: [[-90, 0.7], [-90, 0.7]], h: [-90, 0.95], aL: { to: 'floor', dx: 1.3, fit: 1 }, aR: { to: 'floor', dx: -1.3, fit: 1 }, n: null }],
+  ['uttanasana', 'Uttanasana', 'Standing forward bend', 'standing', 0,
+    { s: [-62, -86], h: -96, a: { to: 'floor', dx: -0.5, fit: 1 } }],
+  ['ardha_uttanasana', 'Ardha Uttanasana', 'Half forward bend', 'standing', 0,
+    { s: [-22, -6], h: 14, a: { to: 'floor', dx: 0.1, fit: 1 }, n: -30 }],
+  ['padangusthasana', 'Padangusthasana', 'Big toe pose', 'standing', 0,
+    { s: [-54, -78], h: -64, a: [[-150, 0.6], [-58, 0.86]] }],
+  ['garudasana', 'Garudasana', 'Eagle pose', 'standing', 1,
+    { v: 'f', lL: [-80, -97], lR: [[-108, 0.95], [-72, 0.9], [-160, 0.4]], aL: [[-30, 0.55], [110, 0.6]], aR: [[-150, 0.55], [70, 0.6]] }],
+  ['utthita_hasta_padangusthasana', 'Utthita Hasta Padangusthasana', 'Hand to big toe', 'standing', 1,
+    { lL: [-90, -90, 0], lR: [36, 36, 120], aR: { to: 'toeR', b: -1 }, aL: [-110, -70] }],
+  ['utthita_parsva_hasta_padangusthasana', 'Utthita Parsva Hasta Padangusthasana', 'Hand to big toe, leg to the side', 'standing', 1,
+    { v: 'f', lL: [-90, -90], lR: [20, 20, [90, 0.6]], aR: { to: 'ankleR', fit: 1 }, aL: [180, 180], n: 180 }],
+  ['parighasana', 'Parighasana', 'Gate pose', 'standing', 1,
+    { v: 'f', lL: [-90, [-90, 0.06], [180, 0.5]], lR: [-31, -31, [60, 0.7]], s: [62, 36], h: 30, aL: [30, 10], aR: [-36, -30] }],
+  ['malasana', 'Malasana', 'Garland squat', 'standing', 0,
+    { s: [66, 60], h: 68, l: [30, -108, 0], a: [[-48, 0.9], [100, 0.55]] }],
+  ['natarajasana', 'Natarajasana', 'Lord of the dance', 'standing', 1,
+    { s: [70, 86], h: 82, lR: [-90, -90, 0], lL: [196, 78, 78], aL: { to: 'ankleL', b: 1 }, aR: [28, 28] }],
+
+  // ---- seated ----
+  ['dandasana', 'Dandasana', 'Staff pose', 'seated', 0,
+    { l: [0, 0, 90], a: { to: 'floor', dx: -0.3, fit: 1 } }],
+  ['sukhasana', 'Sukhasana', 'Easy cross-legged', 'seated', 0,
+    { v: 'f', lL: CROSS_L, lR: CROSS_R, aL: { to: 'kneeL', fit: 1, off: [0.1, 0.2] }, aR: { to: 'kneeR', fit: 1, off: [-0.1, 0.2] } }],
+  ['swastikasana', 'Svastikasana', 'Cross-legged seat (Swastikasana), feet tucked under the opposite knees', 'seated', 0,
+    { v: 'f', lL: [[-156, 0.8], [-8, 1.05], [10, 0.3]], lR: [[-24, 0.8], [-172, 1.05], [170, 0.3]], aL: { to: 'kneeL', fit: 1, off: [0.15, 0.25] }, aR: { to: 'kneeR', fit: 1, off: [-0.15, 0.25] } }],
+  ['eka_pada_swastikasana', 'Eka Pada Svastikasana', 'Front leg folded as in Svastikasana (Swastikasana), back leg straight behind, torso folded forward', 'seated', 1,
+    { s: [12, -12], h: -32, lR: [[-14, 0.95], [-158, 0.8], [180, 0.4]], lL: [-169, -170, 180], a: { to: 'floor', dx: 3.3, fit: 1 } }],
+  ['parvatasana', 'Parvatasana', 'Seated mountain', 'seated', 0,
+    { v: 'f', lL: CROSS_L, lR: CROSS_R, aL: UP_L, aR: UP_R }],
+  ['padmasana', 'Padmasana', 'Lotus pose', 'seated', 0,
+    { v: 'f', lL: [[-165, 0.9], [14, 1], [40, 0.4]], lR: [[-15, 0.9], [166, 1], [140, 0.4]], aL: { to: 'kneeL', fit: 1, off: [0.1, 0.2] }, aR: { to: 'kneeR', fit: 1, off: [-0.1, 0.2] } }],
+  ['virasana', 'Virasana', 'Hero pose', 'seated', 0,
+    { l: [-7, 180, 180], a: { to: 'kneeR', fit: 1, off: [-0.7, 0.4] } }],
+  ['baddha_konasana', 'Baddha Konasana', 'Bound angle', 'seated', 0,
+    { v: 'f', lL: [[-158, 0.95], [0, 0.93], [-90, 0.2]], lR: [[-22, 0.95], [180, 0.93], [-90, 0.2]], aL: { to: 'ankleL', b: -1, off: [0, 0.3] }, aR: { to: 'ankleR', b: 1, off: [0, 0.3] } }],
+  ['upavistha_konasana', 'Upavistha Konasana', 'Seated wide angle', 'seated', 0,
+    { v: 'f', lL: [[-170, 0.9], [-170, 0.9], [90, 0.6]], lR: [[-10, 0.9], [-10, 0.9], [90, 0.6]], aL: { to: 'floor', dx: -1.1, fit: 1 }, aR: { to: 'floor', dx: 1.1, fit: 1 } }],
+  ['gomukhasana', 'Gomukhasana', 'Cow face pose', 'seated', 1,
+    { v: 'f', lL: [[-70, 0.4], [-12, 0.85], [0, 0.4]], lR: [[-110, 0.4], [-168, 0.85], [180, 0.4]], aL: [[125, 1], [-60, 0.5]], aR: [[-60, 0.9], [130, 0.55]] }],
+  ['paripurna_navasana', 'Paripurna Navasana', 'Full boat', 'seated', 0,
+    { s: [122, 118], h: 112, l: [38, 38, 38], a: [2, 2] }],
+  ['ardha_navasana', 'Ardha Navasana', 'Half boat', 'seated', 0,
+    { s: [152, 140], h: 125, l: [18, 18, 18], a: [[70, 0.6], [165, 0.55]] }],
+  ['ubhaya_padangusthasana', 'Ubhaya Padangusthasana', 'Both big toes', 'seated', 0,
+    { s: [112, 108], h: 105, l: [58, 58, 58], a: { to: 'toeR', b: -1 } }],
+  ['krounchasana', 'Krounchasana', 'Heron pose', 'seated', 1,
+    { s: [92, 88], h: 86, lL: [-7, 180, 180], lR: [70, 70, 70], a: { to: 'toeR', fit: 1 } }],
+  ['hanumanasana', 'Hanumanasana', 'Front splits', 'seated', 1,
+    { lR: [-2, -2, 60], lL: [182, 182, 182], a: [92, 92] }],
+  ['adho_mukha_virasana', 'Adho Mukha Virasana', 'Downward-facing hero, arms forward', 'seated', 0,
+    { s: [8, -14], h: -30, l: [-20, 180, 180], a: { to: 'floor', dx: 3.6, fit: 1 } }],
+  ['balasana', 'Balasana', 'Child pose', 'seated', 0,
+    { s: [48, -38], h: -56, l: [-20, 180, 180], a: [[-150, 0.7], [178, 0.9]] }],
+  ['uttana_shishosana', 'Uttana Shishosana', 'Puppy pose, hips over knees', 'seated', 0,
+    { s: [-36, -40], h: -12, l: [-90, 180, 180], a: { to: 'floor', dx: 3.8, fit: 1 } }],
+
+  // ---- forward bends ----
+  ['janu_sirsasana', 'Janu Sirsasana', 'Head to knee', 'forward', 1,
+    { s: [30, 6], h: -8, lL: [0, 0, 90], lR: [[-130, 0.62], [42, 0.55], [0, 0.3]], a: { to: 'toeL', fit: 1 } }],
+  ['paschimottanasana', 'Paschimottanasana', 'Seated forward bend', 'forward', 0,
+    { s: [30, 6], h: -8, l: [0, 0, 90], a: { to: 'toeR', fit: 1 } }],
+  ['trianga_mukhaikapada_paschimottanasana', 'Trianga Mukhaikapada Paschimottanasana', 'Three-limbed forward bend', 'forward', 1,
+    { s: [32, 8], h: -6, lL: [0, 0, 90], lR: [-7, 180, 180], a: { to: 'toeL', fit: 1 } }],
+  ['marichyasana_1', 'Marichyasana I', 'Sage Marichi I', 'forward', 1,
+    { s: [44, 18], h: 0, lL: [0, 0, 90], lR: [62, -100, 0], a: { to: 'toeL', fit: 1 } }],
+
+  // ---- twists ----
+  ['bharadvajasana_1', 'Bharadvajasana I', 'Sage Bharadvaja twist', 'twist', 1,
+    { v: 'f', lL: [[-40, 0.5], [-176, 0.95], [180, 0.4]], lR: [[-55, 0.5], [-170, 0.8], [180, 0.4]], aL: { to: 'floor', dx: -1.5, fit: 1 }, aR: { to: 'kneeL', fit: 1, off: [0.3, 0.1] }, n: 0 }],
+  ['marichyasana_3', 'Marichyasana III', 'Sage Marichi III twist', 'twist', 1,
+    { lL: [0, 0, 90], lR: [62, -100, 0], aL: [-28, 82], aR: { to: 'floor', dx: -1.3, b: 1 }, n: 180 }],
+  ['ardha_matsyendrasana_1', 'Ardha Matsyendrasana I', 'Half lord of the fishes', 'twist', 1,
+    { lL: [-4, 176, 180], lR: [66, -96, 0], aL: [-30, 84], aR: { to: 'floor', dx: -1.3, b: 1 }, n: 180 }],
+  ['jathara_parivartanasana', 'Jathara Parivartanasana', 'Revolved abdomen', 'twist', 1,
+    { v: 'f', top: 1, aL: [180, 180], aR: [0, 0], lL: [6, 4, [90, 0.5]], lR: [-10, -8, [90, 0.5]], n: 180 }],
+
+  // ---- arms & core ----
+  ['adho_mukha_svanasana', 'Adho Mukha Svanasana', 'Downward-facing dog', 'arm', 0,
+    { s: [-38, -36], h: -50, l: [-120, -120, 0], a: [-34, -34] }],
+  ['ardha_pincha_mayurasana', 'Ardha Pincha Mayurasana', 'Dolphin pose, forearms down', 'arm', 0,
+    { s: [-52, -50], h: -62, l: [-120, -120, 0], a: [-70, 0] }],
+  ['urdhva_mukha_svanasana', 'Urdhva Mukha Svanasana', 'Upward-facing dog', 'arm', 0,
+    { s: [60, 86], h: 104, l: [-163, -163, 180], a: [-90, -90] }],
+  ['phalakasana', 'Phalakasana', 'Plank', 'arm', 0,
+    { s: [25.5, 25.5], h: 20, l: [-154.5, -154.5, [-90, 1]], a: [-90, -90] }],
+  ['makara_adho_mukha_svanasana', 'Makara Adho Mukha Svanasana', 'Forearm plank', 'arm', 0,
+    { s: [8.8, 8.8], h: 6, l: [-171.2, -171.2, [-90, 1]], a: [-90, 0] }],
+  ['marjaryasana', 'Marjaryasana', 'Cat pose, on all fours', 'arm', 0,
+    { s: [14, -14], h: -34, l: [-90, 180, 180], a: { to: 'floor', dx: 0, fit: 1 } }],
+  ['chaturanga_dandasana', 'Chaturanga Dandasana', 'Four-limbed staff', 'arm', 0,
+    { s: [3, 3], h: 8, l: [-175, -175, [-90, 1]], a: [176, [-90, 0.68]] }],
+  ['vasisthasana', 'Vasisthasana', 'Side plank', 'arm', 1,
+    { v: 'f', s: [25.5, 25.5], h: 25.5, lL: [-154.5, -154.5, [-90, 1]], lR: [-154.5, -154.5, [-90, 1]], aL: [90, 90], aR: [-90, -90], n: 115 }],
+  ['purvottanasana', 'Purvottanasana', 'Reverse plank', 'arm', 0,
+    { s: [152, 152], h: 172, l: [-28, -28, -40], a: [-90, -90] }],
+  ['bakasana', 'Bakasana', 'Crane pose', 'arm', 0,
+    { s: [-4, -26], h: 6, l: [-52, 160, -170], a: [-122, -98], n: -40 }],
+
+  // ---- backbends ----
+  ['bhujangasana', 'Bhujangasana', 'Cobra', 'backbend', 0,
+    { s: [22, 66], h: 96, l: [180, 180, 180], a: { to: 'floor', dx: 0.1, b: -1 } }],
+  ['salamba_bhujangasana', 'Salamba Bhujangasana', 'Sphinx: forearms down, belly on the floor (Pincha Mayurasana prep)', 'backbend', 0,
+    { s: [25, 62], h: 86, l: [180, 180, 180], a: [-84, 0] }],
+  ['salabhasana', 'Salabhasana', 'Locust', 'backbend', 0,
+    { s: [16, 32], h: 44, l: [168, 168, 168], a: [176, 170] }],
+  ['dhanurasana', 'Dhanurasana', 'Bow pose', 'backbend', 0,
+    { s: [34, 62], h: 84, l: [158, 66, 66], a: { to: 'ankleR', b: -1 } }],
+  ['ustrasana', 'Ustrasana', 'Camel pose', 'backbend', 0,
+    { s: [100, 142], h: 196, l: [-90, 180, 180], a: { to: 'ankleR', b: 1, off: [0, 0.2] } }],
+  ['urdhva_dhanurasana', 'Urdhva Dhanurasana', 'Upward bow / wheel', 'backbend', 0,
+    { s: [164, 204], h: -112, l: [-40, -86, 0], a: { to: 'floor', dx: -0.9, fit: 1 } }],
+  ['dwi_pada_viparita_dandasana', 'Dwi Pada Viparita Dandasana', 'Two-legged inverted staff', 'backbend', 0,
+    { s: [174, 246], h: -96, l: [-22, -68, 0], a: [[-128, 0.9], [4, 0.5]] }],
+  ['setu_bandha_sarvangasana', 'Setu Bandha Sarvangasana', 'Bridge pose', 'backbend', 0,
+    { s: [196, 216], h: 180, l: [12, -90, 0], a: [-10, 2] }],
+  ['matsyasana', 'Matsyasana', 'Fish pose', 'backbend', 0,
+    { s: [166, 198], h: 236, l: [0, 0, 30], a: [-18, 4] }],
+  ['eka_pada_rajakapotasana_1', 'Eka Pada Rajakapotasana I', 'One-legged king pigeon', 'backbend', 1,
+    { s: [82, 96], h: 100, lR: [[-14, 0.95], [-158, 0.8], [180, 0.4]], lL: [-169, -170, 180], a: [-100, -80] }],
+  ['supta_virasana', 'Supta Virasana', 'Reclining hero', 'backbend', 0,
+    { s: [180, 180], h: 180, l: [0, 180, 180], a: [176, 180] }],
+
+  // ---- inversions ----
+  ['adho_mukha_vrksasana', 'Adho Mukha Vrksasana', 'Handstand', 'inversion', 0,
+    { s: [-90, -90], h: -90, l: [90, 90, 90], a: [-90, -90], n: 0 }],
+  ['pincha_mayurasana', 'Pincha Mayurasana', 'Forearm balance', 'inversion', 0,
+    { s: [-90, -90], h: [-100, 0.8], l: [90, 90, 90], a: [-90, 0], n: 0 }],
+  ['salamba_sirsasana', 'Salamba Sirsasana', 'Headstand', 'inversion', 0,
+    { s: [-90, -90], h: -90, l: [90, 90, 90], a: [[-72, 1], [180, 0.3]], n: 0 }],
+  ['urdhva_dandasana', 'Urdhva Dandasana', 'Upward staff in headstand', 'inversion', 0,
+    { s: [-90, -90], h: -90, l: [0, 0, 90], a: [[-72, 1], [180, 0.3]], n: 0 }],
+  ['eka_pada_sirsasana', 'Eka Pada Sirsasana', 'One leg down in headstand', 'inversion', 1,
+    { s: [-90, -90], h: -90, lL: [90, 90, 90], lR: [-50, -50, [-90, 0.6]], a: [[-72, 1], [180, 0.3]], n: 0 }],
+  ['salamba_sarvangasana', 'Salamba Sarvangasana', 'Shoulderstand', 'inversion', 0,
+    { s: [-90, -90], h: 180, l: [90, 90, 90], a: [0, [98, 0.72]] }],
+  ['eka_pada_sarvangasana', 'Eka Pada Sarvangasana', 'One-legged shoulderstand', 'inversion', 1,
+    { s: [-90, -90], h: 180, lL: [90, 90, 90], lR: [-143, -143, [-90, 1]], a: [0, [98, 0.72]] }],
+  ['halasana', 'Halasana', 'Plough pose', 'inversion', 0,
+    { s: [-82, -90], h: 180, l: [-144, -144, [-90, 1]], a: [0, 0] }],
+  ['karnapidasana', 'Karnapidasana', 'Ear-pressure pose', 'inversion', 0,
+    { s: [-58, -72], h: 180, l: [-98, 178, 180], a: [0, 0] }],
+  ['viparita_karani', 'Viparita Karani', 'Legs up the wall', 'inversion', 0,
+    { s: [190, 176], h: 180, l: [88, 88, 180], a: [176, 180], props: [['wall', 'ankleR', 0.3]] }],
+
+  // ---- supine & restorative ----
+  ['savasana', 'Savasana', 'Corpse pose', 'supine', 0,
+    { s: [180, 180], h: 180, l: [0, 0, 40], a: [-8, 0] }],
+  ['supta_baddha_konasana', 'Supta Baddha Konasana', 'Reclining bound angle', 'supine', 0,
+    { v: 'f', top: 1, lL: [-150, -30, [-90, 0.3]], lR: [-30, -150, [-90, 0.3]], aL: [-125, -120], aR: [-55, -60] }],
+  ['supta_padangusthasana_1', 'Supta Padangusthasana I', 'Reclining hand to big toe', 'supine', 1,
+    { s: [180, 180], h: 180, lL: [0, 0, 40], lR: [112, 112, 200], aR: { to: 'toeR', fit: 1 }, aL: [-8, 0] }],
+  ['supta_padangusthasana_2', 'Supta Padangusthasana II', 'Reclining leg to the side', 'supine', 1,
+    { v: 'f', top: 1, lL: [-90, -90, [-90, 0.4]], lR: [14, 14, [90, 0.5]], aR: { to: 'ankleR', fit: 1 }, aL: [180, 180], n: 180 }],
+  ['supta_padangusthasana_3', 'Supta Padangusthasana III', 'Reclining twist, leg across the body (Parivrtta)', 'supine', 1,
+    { v: 'f', top: 1, lL: [-90, -90, [-90, 0.4]], lR: [166, 166, [90, 0.5]], aL: { to: 'ankleR', fit: 1 }, aR: [0, 0], n: 0 }],
+  ['pavanamuktasana', 'Pavanamuktasana', 'Knees to chest (Apanasana)', 'supine', 0,
+    { s: [180, 180], h: 180, l: [128, -8, 30], a: { to: 'kneeR', fit: 1, off: [0.5, 0] } }],
+  ['eka_pada_pavanamuktasana', 'Eka Pada Pavanamuktasana', 'One knee to the chest, other leg straight on the floor', 'supine', 1,
+    { s: [180, 180], h: 180, lL: [0, 0, 90], lR: [128, -8, 30], a: { to: 'kneeR', fit: 1, off: [0.5, 0] } }],
+  ['supta_tadasana', 'Supta Tadasana', 'Reclining mountain, arms overhead', 'supine', 0,
+    { s: [180, 180], h: 180, l: [0, 0, 90], a: [180, 180] }],
+  ['urdhva_prasarita_padasana', 'Urdhva Prasarita Padasana', 'Upward extended legs', 'supine', 0,
+    { s: [180, 180], h: 180, l: [90, 90, 180], a: [178, 180] }],
+  ['anantasana', 'Anantasana', 'Side-reclining leg lift', 'supine', 1,
+    { s: [180, 180], h: [146, 1], lL: [0, 0, 30], lR: [108, 108, 200], aR: { to: 'toeR', fit: 1 }, aL: [[180, 0.6], [86, 0.5]], n: 'c' }],
+  // ---- wall, chair & ropes ----
+  ['uttanasana_wall', 'Uttanasana (wall)', 'Forward bend, buttocks on the wall', 'props', 0,
+    { s: [-28, -34], h: -42, l: [-62, -62, 0], a: { to: 'floor', dx: -0.25, fit: 1 }, props: [['wall', 'P', -0.4]] }],
+  ['ardha_uttanasana_wall', 'Ardha Uttanasana (wall)', 'Right angle, hands on the wall', 'props', 0,
+    { s: [0, 0], h: -8, a: [0, 0], props: [['wall', 'handR', 0.2]] }],
+  ['uttanasana_head_support', 'Uttanasana (head support)', 'Forward bend, head resting on a block or bolster', 'props', 0,
+    { s: [-16, -22], h: [-128, 1], a: { to: 'floor', dx: 2.1, fit: 1 }, props: [['box', 'H', -0.8, 1.6, 'under']] }],
+  ['parsvottanasana_blocks', 'Parsvottanasana (blocks)', 'Intense side stretch, concave back, hands on blocks', 'props', 1,
+    { s: [-10, -4], h: 4, lR: [-68, -68, 0], lL: [-112, -112, 0], a: { to: 'floor', dx: 0.2, dy: 1.25, fit: 1 }, props: [['box', 'handR', -0.55, 1.1, 'under']] }],
+  ['utthita_trikonasana_block', 'Utthita Trikonasana (block)', 'Triangle pose, lower hand on a block', 'props', 1,
+    { v: 'f', lL: WIDE_L, lR: WIDE_R, s: [34, 24], h: 24, aL: [92, 92], aR: { to: 'floor', dx: 0.55, dy: 1.25, fit: 1 }, n: 114, props: [['box', 'handR', -0.55, 1.1, 'under']] }],
+  ['utthita_parsvakonasana_block', 'Utthita Parsvakonasana (block)', 'Extended side angle, lower hand on a block', 'props', 1,
+    { v: 'f', lL: LUNGE_L, lR: LUNGE_R, s: [48, 40], h: 44, aL: [36, 36], aR: { to: 'floor', dx: 0.55, dy: 1.25, fit: 1 }, n: 130, props: [['box', 'handR', -0.55, 1.1, 'under']] }],
+  ['ardha_chandrasana_block', 'Ardha Chandrasana (block)', 'Half moon, lower hand on a block', 'props', 1,
+    { v: 'f', s: [-4, -6], h: -2, lR: [-90, -90, 0], lL: [176, 176, [-90, 0.6]], aL: [90, 90], aR: { to: 'floor', dx: 0.35, dy: 1.25, fit: 1 }, n: 84, props: [['box', 'handR', -0.55, 1.1, 'under']] }],
+  ['adho_mukha_svanasana_wall', 'Adho Mukha Svanasana (heels at wall)', 'Downward dog, heels at the wall', 'props', 0,
+    { s: [-38, -36], h: -50, l: [-120, -120, 0], a: [-34, -34], props: [['wall', 'ankleR', -0.4]] }],
+  ['adho_mukha_svanasana_hands_wall', 'Adho Mukha Svanasana (hands at wall)', 'Downward dog, fingers pressing into the base of the wall', 'props', 0,
+    { s: [-38, -36], h: -50, l: [-120, -120, 0], a: [-34, -34], props: [['wall', 'handR', 0.35]] }],
+  ['adho_mukha_vrksasana_wall', 'Adho Mukha Vrksasana (wall)', 'Handstand at the wall', 'props', 0,
+    { s: [-90, -90], h: -90, l: [90, 90, [0, 0.7]], a: [-90, -90], n: 0, props: [['wall', 'P', -0.4]] }],
+  ['salamba_sirsasana_wall', 'Salamba Sirsasana (wall)', 'Headstand at the wall', 'props', 0,
+    { s: [-90, -90], h: -90, l: [90, 90, [0, 0.7]], a: [[-72, 1], [180, 0.3]], n: 0, props: [['wall', 'P', -0.4]] }],
+  ['adho_mukha_svanasana_chair', 'Adho Mukha Svanasana (chair)', 'Downward dog, hands on a chair', 'props', 0,
+    { s: [-14.5, -14.5], h: -28, l: [-120, -120, 0], a: [-14.5, -14.5], props: [['chair', 'handR', 0.85, 1]] }],
+  ['viparita_dandasana_chair', 'Viparita Dandasana (chair)', 'Backbend over a chair', 'props', 0,
+    { s: [178, 216], h: [238, 0.9], l: [-10, -54, 0], a: [[222, 0.7], [192, 0.7]], props: [['chair', 'P', -0.75, 1]] }],
+  ['salamba_sarvangasana_chair', 'Salamba Sarvangasana (chair)', 'Chair shoulderstand', 'props', 0,
+    { s: [215, 255], h: [168, 1], l: [80, 80, [170, 0.6]], a: [[12, 0.85], [4, 0.85]], n: 90, props: [['chair', 'P', 0.95, 1], ['box', 'C', -1.3, 2.0, 'under']] }],
+  ['salamba_sarvangasana_two_chairs', 'Salamba Sarvangasana (two chairs)', 'Shoulder stand on two chairs, shoulders on the seats, head hanging free between them', 'props', 0,
+    { v: 'f', sw: 1.1, s: [-90, -90], h: -90, lL: [104, 100, [100, 0.3]], lR: [76, 80, [80, 0.3]], aL: [[-8, 0.55], [8, 0.5]], aR: [[188, 0.55], [172, 0.5]], lift: 0.55,
+      props: [['chair', 'C', -2.1, -1], ['chair', 'C', 2.1, 1]] }],
+  ['ardha_halasana_chair', 'Ardha Halasana (chair)', 'Half plough, legs resting on a chair', 'props', 0,
+    { s: [-82, -90], h: 180, l: [-170, -170, [-90, 0.5]], a: [0, 0], props: [['chair', 'ankleR', 0.75, -1]] }],
+  ['bharadvajasana_chair', 'Bharadvajasana (chair)', 'Seated twist on a chair', 'props', 1,
+    { l: [-2, -90, 0], aL: [[-140, 0.55], [160, 0.45]], aR: [[-120, 0.6], [176, 0.5]], n: 180, props: [['chair', 'P', 0.6, -1]] }],
+  ['setu_bandha_block', 'Setu Bandha Sarvangasana (block)', 'Supported bridge, block under the sacrum', 'props', 0,
+    { s: [196, 216], h: 180, l: [12, -90, 0], a: [-10, 2], props: [['box', 'P', -0.45, 0.9, 'under']] }],
+  ['supta_baddha_konasana_bolster', 'Supta Baddha Konasana (bolster)', 'Reclining bound angle over a bolster', 'props', 0,
+    { s: [164, 166], h: 172, l: [[24, 0.6], [-150, 0.6], [0, 0.4]], a: [-28, -6], props: [['box', 'C', -0.6, 2.9, 'under', 'M']] }],
+  ['adho_mukha_svanasana_ropes', 'Adho Mukha Svanasana (ropes)', 'Downward dog hanging in the wall rope', 'props', 0,
+    { s: [-38, -36], h: -50, l: [-120, -120, 0], a: [-34, -34], props: [['wall', 'ankleR', -0.4], ['rope', ['m', 'ankleR', -0.4, 'P', 0.5], ['P', 0, 0]]] }],
+  ['uttanasana_ropes', 'Uttanasana (ropes)', 'Hanging forward bend, rope across the hips', 'props', 0,
+    { s: [-66, -88], h: -96, l: [-104, -104, 0], a: { to: 'floor', dx: 0.2, fit: 1 }, props: [['wall', 'ankleR', -0.4], ['rope', ['m', 'ankleR', -0.4, 'P', 0.3], ['P', 0, 0]]] }],
+  ['urdhva_mukha_svanasana_ropes', 'Urdhva Mukha Svanasana (ropes)', 'Upward dog holding the wall ropes', 'props', 0,
+    { s: [62, 84], h: 102, l: [-118, -118, [180, 0.7]], a: [168, 168], props: [['wall', 'ankleR', -0.5], ['rope', ['m', 'ankleR', -0.5, 'handR', 0.9], ['handR', 0, 0]]] }],
+  ['utkatasana_ropes', 'Utkatasana (ropes)', 'Hanging from the upper ropes, hips and knees bent', 'props', 0,
+    { a: [90, 90], l: [0, -90, 0], props: [['rope', ['handR', 0, 0], ['handR', 0, 1.7]]] }],
+  ['rope_sirsasana', 'Rope Sirsasana', 'Hanging upside down in the ropes', 'props', 0,
+    { s: [-90, -90], h: -90, l: [90, 90, [0, 0.6]], a: [[-90, 0.6], [-90, 0.55]], n: 180, lift: 0.55, props: [['wall', 'P', 0.7], ['rope', ['m', 'P', 0.7, 'P', 0.9], ['P', 0, 0]]] }],
+];
+
+const ASANAS = A.map(([id, name, en, cat, sided, pose]) => ({ id, name, en, cat, sided: !!sided, pose }));
+
+// Hand-traced copies of the owner's own sketches, used as first samples.
+const SKETCH_SEEDS = {
+  adho_mukha_svanasana: [
+    [[[185, 270], [335, 88], [535, 272]], circle(430, 210, 32)],
+    [[[658, 287], [790, 143], [928, 302]]],
+    [[[1008, 320], [1115, 128], [1265, 310]], circle(1058, 220, 28)],
+  ],
+  uttanasana_wall: [
+    [[[205, 165], [200, 420]], [[215, 165], [140, 240]], [[200, 215], [135, 295]], [[205, 280], [140, 360]], [[210, 365], [170, 435]],
+      [[215, 280], [315, 318]], circle(332, 320, 22), [[215, 280], [285, 420]], [[300, 335], [290, 420]], [[290, 425], [325, 428]]],
+    [[[135, 238], [113, 470]], [[25, 330], [128, 255]], [[22, 400], [118, 322]], [[18, 438], [112, 366]],
+      [[145, 388], [318, 272]], circle(328, 280, 28), [[268, 330], [268, 468]], [[145, 388], [290, 542]]],
+    [[[527, 268], [508, 538]], [[472, 356], [534, 294]], [[476, 426], [532, 368]],
+      [[512, 405], [655, 250]], circle(672, 268, 35), [[597, 330], [590, 440]], [[512, 405], [622, 555]]],
+  ],
+  uttanasana: [
+    [[[905, 377], [1060, 228]], circle(1083, 240, 32), [[1002, 298], [985, 512]], [[905, 377], [1028, 618]]],
+  ],
+  adho_mukha_svanasana_chair: [
+    [[[525, 340], [630, 240], [700, 275], [755, 300]], circle(705, 270, 12), [[745, 320], [790, 320]], [[745, 320], [745, 362]], [[792, 235], [795, 365]]],
+  ],
+  viparita_dandasana_chair: [
+    [circle(980, 330, 15), [[940, 358], [980, 335]], [[985, 320], [1040, 298], [1120, 295], [1195, 340]], [[1195, 345], [1212, 322]],
+      [[1090, 225], [1092, 378]], [[1012, 310], [1012, 372]], [[1012, 310], [1090, 305]]],
+  ],
+  utkatasana_ropes: [
+    [[[292, 718], [298, 890]], circle(295, 805, 18), [[298, 885], [178, 885], [200, 985]], [[200, 988], [172, 990]]],
+  ],
+  salamba_sarvangasana_two_chairs: [
+    [[[112, 200], [108, 350]], [[112, 275], [195, 280]], [[178, 285], [170, 355]],
+      [[330, 208], [322, 360]], [[245, 278], [325, 282]], [[245, 283], [245, 358]],
+      [[200, 105], [205, 150], [228, 200]], [[246, 95], [245, 160], [228, 200]], [[228, 200], [212, 268]], circle(205, 285, 15),
+      [[215, 235], [145, 285]], [[240, 225], [268, 232], [300, 275]]],
+  ],
+  eka_pada_swastikasana: [
+    [[[68, 235], [130, 215], [200, 200], [270, 203], [305, 215]], circle(322, 222, 15), [[240, 208], [215, 240], [255, 243]]],
+  ],
+  janu_sirsasana: [
+    [[[530, 210], [755, 212]], [[755, 212], [745, 180]], [[530, 208], [690, 160]], circle(692, 157, 10), [[530, 210], [487, 295]], [[700, 170], [750, 205]]],
+  ],
+  // traced by eye from the studio whiteboard
+  adho_mukha_svanasana_hands_wall: [
+    [[[590, 890], [638, 812], [712, 880]], circle(688, 845, 9), [[720, 795], [720, 900]], [[720, 815], [742, 795]], [[720, 840], [742, 820]], [[720, 865], [742, 845]]],
+    [[[340, 1170], [375, 1100], [450, 1160]], circle(420, 1132, 10), [[462, 1090], [462, 1175]]],
+  ],
+  uttanasana_head_support: [
+    [[[210, 1132], [212, 1058], [262, 1060], [268, 1132]], circle(244, 1088, 9), [[232, 1100], [256, 1100], [256, 1130], [232, 1130], [232, 1100]]],
+    [[[210, 1132], [212, 1058], [250, 1060], [252, 1080]], circle(252, 1090, 9), [[283, 1085], [300, 1085], [300, 1125], [283, 1125], [283, 1085]]],
+  ],
+  upavistha_konasana: [
+    [circle(378, 133, 38), [[337, 160], [218, 340]], [[323, 205], [357, 387]], [[240, 320], [467, 230]], [[205, 335], [405, 537]]],
+    [circle(855, 133, 35), [[832, 160], [752, 415]], [[845, 258], [958, 385]], [[735, 417], [1048, 252]], [[1048, 170], [1048, 255]],
+      [[775, 428], [1085, 582]], [[1088, 495], [1090, 588]]],
+  ],
+  utthita_trikonasana: [
+    [[[200, 643], [665, 178]], circle(680, 165, 38), [[568, 265], [568, 540]], [[400, 418], [632, 688]]],
+  ],
+};
+
+function circle(cx, cy, r) {
+  const pts = [];
+  for (let i = 0; i <= 14; i++) {
+    const a = (i / 14) * Math.PI * 2;
+    pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+  }
+  return pts;
+}
+
+return { CATEGORIES, ASANAS, SKETCH_SEEDS };
+})();
+
+// ---- recognizer.js
+const __m_recognizer = (() => {
+
+// Scribble recognizer: a point-cloud matcher. Stroke order, stroke count,
+// size and position do not matter; orientation and proportions do.
+
+const N = 48;
+
+function pathLength(strokes) {
+  let len = 0;
+  for (const st of strokes) for (let i = 1; i < st.length; i++) len += Math.hypot(st[i][0] - st[i - 1][0], st[i][1] - st[i - 1][1]);
+  return len;
+}
+
+function resample(strokes, n) {
+  const total = pathLength(strokes);
+  if (total < 1e-6) {
+    const p = strokes[0]?.[0] ?? [0, 0];
+    return Array.from({ length: n }, () => [p[0], p[1]]);
+  }
+  const step = total / (n - 1);
+  const out = [];
+  let carry = 0;
+  for (const st of strokes) {
+    if (!st.length) continue;
+    let prev = st[0];
+    if (!out.length) out.push([prev[0], prev[1]]);
+    for (let i = 1; i < st.length; i++) {
+      let cur = st[i];
+      let d = Math.hypot(cur[0] - prev[0], cur[1] - prev[1]);
+      while (carry + d >= step && d > 0) {
+        const t = (step - carry) / d;
+        const q = [prev[0] + t * (cur[0] - prev[0]), prev[1] + t * (cur[1] - prev[1])];
+        out.push(q);
+        prev = q;
+        d = Math.hypot(cur[0] - prev[0], cur[1] - prev[1]);
+        carry = 0;
+      }
+      carry += d;
+      prev = cur;
+    }
+  }
+  const last = strokes[strokes.length - 1];
+  while (out.length < n) out.push([...last[last.length - 1]]);
+  return out.slice(0, n);
+}
+
+// Normalized cloud: Float32Array [x0, y0, x1, y1, ...]
+function toCloud(strokes) {
+  const clean = strokes.filter((s) => s && s.length);
+  if (!clean.length) return null;
+  const pts = resample(clean, N);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const scale = Math.max(x1 - x0, y1 - y0) || 1;
+  let cx = 0, cy = 0;
+  for (const [x, y] of pts) { cx += x; cy += y; }
+  cx /= N; cy /= N;
+  const cloud = new Float32Array(N * 2);
+  pts.forEach(([x, y], i) => { cloud[i * 2] = (x - cx) / scale; cloud[i * 2 + 1] = (y - cy) / scale; });
+  return cloud;
+}
+
+function mirrorCloud(cloud) {
+  const m = new Float32Array(cloud.length);
+  for (let i = 0; i < cloud.length; i += 2) { m[i] = -cloud[i]; m[i + 1] = cloud[i + 1]; }
+  return m;
+}
+
+const used = new Uint8Array(N);
+function cloudDistance(a, b, start) {
+  used.fill(0);
+  let sum = 0;
+  let i = start;
+  let k = 0;
+  do {
+    let best = Infinity;
+    let idx = -1;
+    const ax = a[i * 2];
+    const ay = a[i * 2 + 1];
+    for (let j = 0; j < N; j++) {
+      if (used[j]) continue;
+      const dx = ax - b[j * 2];
+      const dy = ay - b[j * 2 + 1];
+      const d = dx * dx + dy * dy;
+      if (d < best) { best = d; idx = j; }
+    }
+    used[idx] = 1;
+    sum += (1 - k / N) * Math.sqrt(best);
+    k++;
+    i = (i + 1) % N;
+  } while (i !== start);
+  return sum;
+}
+
+function distance(a, b) {
+  const step = Math.floor(Math.pow(N, 0.5));
+  let min = Infinity;
+  for (let i = 0; i < N; i += step) {
+    min = Math.min(min, cloudDistance(a, b, i), cloudDistance(b, a, i));
+  }
+  return min;
+}
+
+// templates: [{ id, cloud, weight }] — returns asana ids ordered best first.
+function recognize(strokes, templates, limit = 8) {
+  const cloud = toCloud(strokes);
+  if (!cloud) return [];
+  const best = new Map();
+  for (const t of templates) {
+    const d = distance(cloud, t.cloud) * (t.weight ?? 1);
+    if (!best.has(t.id) || d < best.get(t.id)) best.set(t.id, d);
+  }
+  return [...best.entries()].sort((x, y) => x[1] - y[1]).slice(0, limit).map(([id, score]) => ({ id, score }));
+}
+
+return { toCloud, mirrorCloud, distance, recognize };
+})();
+
+// ---- pad.js
+const __m_pad = (() => {
+
+// A finger-drawing pad on a canvas. Reports strokes after every lift.
+
+function createPad(canvas, onChange) {
+  const ctx = canvas.getContext('2d');
+  let strokes = [];
+  let current = null;
+  let ink = '#222';
+
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    if (!r.width || !r.height) return;
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    redraw();
+  }
+
+  function drawStroke(st) {
+    if (!st.length) return;
+    ctx.beginPath();
+    ctx.moveTo(st[0][0], st[0][1]);
+    if (st.length === 1) ctx.lineTo(st[0][0] + 0.1, st[0][1]);
+    for (let i = 1; i < st.length - 1; i++) {
+      const mx = (st[i][0] + st[i + 1][0]) / 2;
+      const my = (st[i][1] + st[i + 1][1]) / 2;
+      ctx.quadraticCurveTo(st[i][0], st[i][1], mx, my);
+    }
+    if (st.length > 1) ctx.lineTo(st[st.length - 1][0], st[st.length - 1][1]);
+    ctx.stroke();
+  }
+
+  function redraw() {
+    const r = canvas.getBoundingClientRect();
+    ctx.clearRect(0, 0, r.width, r.height);
+    ink = getComputedStyle(canvas).color || ink;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    strokes.forEach(drawStroke);
+    if (current) drawStroke(current);
+  }
+
+  const pos = (e) => {
+    const r = canvas.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  };
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (current) return;
+    e.preventDefault();
+    canvas.setPointerCapture?.(e.pointerId);
+    current = [pos(e)];
+    current.pid = e.pointerId;
+    redraw();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!current || e.pointerId !== current.pid) return;
+    e.preventDefault();
+    const p = pos(e);
+    const last = current[current.length - 1];
+    if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 2) return;
+    current.push(p);
+    redraw();
+  });
+  const end = (e) => {
+    if (!current || e.pointerId !== current.pid) return;
+    const st = current.map((p) => [p[0], p[1]]);
+    current = null;
+    strokes.push(st);
+    redraw();
+    onChange?.(strokes);
+  };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  // Stop iOS from scrolling or selecting while drawing.
+  canvas.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+  canvas.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+
+  const ro = new ResizeObserver(resize);
+  ro.observe(canvas);
+  resize();
+
+  return {
+    get strokes() { return strokes; },
+    clear() { strokes = []; current = null; redraw(); onChange?.(strokes); },
+    undo() { strokes.pop(); redraw(); onChange?.(strokes); },
+    isEmpty: () => strokes.length === 0,
+    destroy() { ro.disconnect(); },
+  };
+}
+
+return { createPad };
+})();
+
+// ---- store.js
+const __m_store = (() => {
+
+// Everything the app remembers. On the installed web app it lives in this
+// browser's localStorage, on the device, and nothing is sent anywhere. The
+// Claude artifact version swaps in a backend that keeps it in the person's
+// own private space of the artifact's store (see useBackend).
+
+const KEY = 'ypj.v1';
+const MAX_SAMPLES = 8;
+
+const blank = () => ({
+  sequences: [],
+  samples: {},      // asanaId -> [strokes, ...]
+  custom: [],       // [{ id, name, strokes }] drawn, or [{ id, name, en, cat, sided, pose }] made by Claude
+  poses: {},        // built-in asanaId -> adjusted pose (shape changes requested from Claude)
+  names: {},        // asanaId -> renamed title
+  journal: [],      // [{ id, date, text, asanas: [asanaId], tags: [word], createdAt, updatedAt }]
+  settings: { sort: 'edited', hold: 30, learn: true, sound: true },
+});
+
+let data = blank();
+let fresh = false;
+const listeners = new Set();
+
+const localBackend = {
+  name: 'local',
+  async read() {
+    const raw = localStorage.getItem(KEY);
+    return raw ? JSON.parse(raw) : null;
+  },
+  write(d) { localStorage.setItem(KEY, JSON.stringify(d)); },
+};
+let backend = localBackend;
+const useBackend = (b) => { backend = b; };
+const backendName = () => backend.name;
+
+// Resolves once saved data is in memory. `isFresh()` is true when nothing
+// had ever been saved here.
+async function load() {
+  try {
+    const stored = await backend.read();
+    fresh = !stored;
+    if (stored) data = { ...blank(), ...stored };
+    data.settings = { ...blank().settings, ...data.settings };
+  } catch (e) {
+    console.warn('Could not read saved data', e);
+  }
+  return data;
+}
+const isFresh = () => fresh;
+
+function save() {
+  try {
+    backend.write(data);
+  } catch (e) {
+    console.warn('Could not save', e);
+    return false;
+  }
+  listeners.forEach((fn) => fn());
+  return true;
+}
+
+const db = () => data;
+const onChange = (fn) => listeners.add(fn);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+// ---- sequences ----
+function newSequence(title = 'Untitled sequence') {
+  const now = Date.now();
+  const seq = { id: uid(), title, createdAt: now, updatedAt: now, steps: [] };
+  data.sequences.push(seq);
+  save();
+  return seq;
+}
+const getSequence = (id) => data.sequences.find((s) => s.id === id);
+function touch(seq) { seq.updatedAt = Date.now(); save(); }
+function deleteSequence(id) { data.sequences = data.sequences.filter((s) => s.id !== id); save(); }
+function duplicateSequence(id) {
+  const src = getSequence(id);
+  if (!src) return null;
+  const now = Date.now();
+  const copy = JSON.parse(JSON.stringify(src));
+  copy.id = uid();
+  copy.title = src.title + ' copy';
+  copy.createdAt = now;
+  copy.updatedAt = now;
+  copy.steps.forEach((st) => { st.id = uid(); });
+  data.sequences.push(copy);
+  save();
+  return copy;
+}
+const newStep = (asana) => ({ id: uid(), asana, hold: null, side: 'both', note: '' });
+
+// ---- journal ----
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+// Words written as #word in a note are its hashtags.
+function parseTags(text) {
+  const tags = new Set();
+  for (const m of text.matchAll(/(^|[^\p{L}\p{N}_#])#([\p{L}\p{N}_-]{1,40})/gu)) tags.add(m[2].toLowerCase());
+  return [...tags];
+}
+function newEntry(pre = {}) {
+  const now = Date.now();
+  const entry = { id: uid(), date: today(), text: '', asanas: [], tags: [], createdAt: now, updatedAt: now, ...pre };
+  data.journal.push(entry);
+  save();
+  return entry;
+}
+const getEntry = (id) => data.journal.find((e) => e.id === id);
+function touchEntry(entry) {
+  entry.tags = parseTags(entry.text);
+  entry.updatedAt = Date.now();
+  save();
+}
+function deleteEntry(id) { data.journal = data.journal.filter((e) => e.id !== id); save(); }
+
+// ---- scribble samples ----
+const round = (strokes) => {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const st of strokes) for (const [x, y] of st) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const k = 200 / (Math.max(x1 - x0, y1 - y0) || 1);
+  return strokes.map((st) => {
+    const out = [];
+    let last = null;
+    for (const [x, y] of st) {
+      const p = [Math.round((x - x0) * k), Math.round((y - y0) * k)];
+      if (!last || Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]) >= 3) { out.push(p); last = p; }
+    }
+    if (out.length === 1) out.push([out[0][0], out[0][1]]);
+    return out;
+  }).filter((st) => st.length);
+};
+function addSample(asanaId, strokes) {
+  if (!strokes?.length) return;
+  const list = (data.samples[asanaId] ??= []);
+  list.push(round(strokes));
+  while (list.length > MAX_SAMPLES) list.shift();
+  save();
+}
+function removeSample(asanaId, index) {
+  const list = data.samples[asanaId];
+  if (!list) return;
+  list.splice(index, 1);
+  if (!list.length) delete data.samples[asanaId];
+  save();
+}
+
+// ---- custom asanas ----
+function addCustom(name, strokes) {
+  const c = { id: 'c_' + uid(), name, strokes: round(strokes) };
+  data.custom.push(c);
+  save();
+  return c;
+}
+function addMadeAsana(a) {
+  const c = { id: 'c_' + uid(), name: a.name, en: a.en, cat: a.cat, sided: !!a.sided, pose: a.pose };
+  data.custom.push(c);
+  save();
+  return c;
+}
+function setPose(asanaId, pose) {
+  if (pose) data.poses[asanaId] = pose;
+  else delete data.poses[asanaId];
+  const c = data.custom.find((x) => x.id === asanaId);
+  if (c && pose) c.pose = pose;
+  save();
+}
+function removeCustom(id) {
+  data.custom = data.custom.filter((c) => c.id !== id);
+  delete data.samples[id];
+  delete data.names[id];
+  save();
+}
+
+// ---- backup ----
+const exportJSON = () => JSON.stringify({ app: 'YogaPracticeJournal', version: 1, exportedAt: new Date().toISOString(), data }, null, 1);
+function importJSON(text, mode) {
+  const parsed = JSON.parse(text);
+  const incoming = parsed?.data;
+  if (parsed?.app !== 'YogaPracticeJournal' || !incoming || !Array.isArray(incoming.sequences)) throw new Error('Not a Yoga Practice Journal backup file');
+  if (mode === 'replace') {
+    data = { ...blank(), ...incoming, settings: { ...blank().settings, ...incoming.settings } };
+  } else {
+    const have = new Set(data.sequences.map((s) => s.id));
+    for (const s of incoming.sequences) if (!have.has(s.id)) data.sequences.push(s);
+    const haveC = new Set(data.custom.map((c) => c.id));
+    for (const c of incoming.custom ?? []) if (!haveC.has(c.id)) data.custom.push(c);
+    const haveJ = new Set(data.journal.map((e) => e.id));
+    for (const e of incoming.journal ?? []) if (!haveJ.has(e.id)) data.journal.push(e);
+    for (const [id, list] of Object.entries(incoming.samples ?? {})) {
+      const mine = (data.samples[id] ??= []);
+      const seen = new Set(mine.map((m) => JSON.stringify(m)));
+      for (const smp of list) if (!seen.has(JSON.stringify(smp)) && mine.length < MAX_SAMPLES) mine.push(smp);
+    }
+    data.names = { ...(incoming.names ?? {}), ...data.names };
+    data.poses = { ...(incoming.poses ?? {}), ...data.poses };
+  }
+  save();
+  return data;
+}
+
+return { useBackend, backendName, load, isFresh, save, db, onChange, uid, newSequence, getSequence, touch, deleteSequence, duplicateSequence, newStep, parseTags, newEntry, getEntry, touchEntry, deleteEntry, addSample, removeSample, addCustom, addMadeAsana, setPose, removeCustom, exportJSON, importJSON };
+})();
+
+// ---- cloud.js
+const __m_cloud = (() => {
+
+// Storage for the Claude artifact version: the same data the installed app
+// keeps in localStorage, saved instead to the viewer's own private space in
+// the artifact's store (data/users/<id>/), which nobody else can read.
+// Each top-level key is one document, split into parts when it is large.
+
+const PART = 80000; // characters per document part, well under the 256 KiB cap
+const prefix = (key) => 'ypj.' + key + '.';
+
+async function connect({ onError } = {}) {
+  const use = window.claude?.use;
+  if (!use) return null;
+  const [db, user] = await Promise.all([use('db').catch(() => null), use('user').catch(() => null)]);
+  if (!db || !user) return null;
+  const uid = await user.id().catch(() => null);
+  if (!uid) return null;
+  const col = db.collection('data/users/' + uid);
+
+  const written = new Map(); // key -> { json, parts } as last saved
+  let queue = Promise.resolve();
+  let timer = null;
+  let pending = null;
+
+  async function read() {
+    const snap = await Promise.race([
+      col.get(),
+      new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 12000)),
+    ]);
+    const parts = new Map();
+    for (const doc of snap.docs) {
+      const m = /^ypj\.([A-Za-z]+)\.(\d+)$/.exec(doc.id);
+      const body = doc.data();
+      if (!m || typeof body?.part !== 'string') continue;
+      if (!parts.has(m[1])) parts.set(m[1], { of: body.of, list: [] });
+      parts.get(m[1]).list[Number(m[2])] = body.part;
+    }
+    if (!parts.size) return null;
+    const out = {};
+    for (const [key, { of, list }] of parts) {
+      const pieces = list.slice(0, of);
+      if (pieces.length !== of || pieces.some((x) => typeof x !== 'string')) continue; // half-written: skip
+      try {
+        out[key] = JSON.parse(pieces.join(''));
+        written.set(key, { json: pieces.join(''), parts: of });
+      } catch (e) { /* unreadable key: leave it out */ }
+    }
+    return out;
+  }
+
+  async function flush() {
+    timer = null;
+    const d = pending;
+    pending = null;
+    if (!d) return;
+    for (const [key, value] of Object.entries(d)) {
+      const json = JSON.stringify(value);
+      const before = written.get(key);
+      if (before?.json === json) continue;
+      const count = Math.max(1, Math.ceil(json.length / PART));
+      for (let i = 0; i < count; i++) {
+        await col.doc(prefix(key) + i).set({ part: json.slice(i * PART, (i + 1) * PART), of: count });
+      }
+      for (let i = count; i < (before?.parts ?? 0); i++) await col.doc(prefix(key) + i).delete();
+      written.set(key, { json, parts: count });
+    }
+  }
+
+  function write(d) {
+    pending = d;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      queue = queue.then(flush).catch((e) => {
+        onError?.(e);
+        // keep what failed so the next change retries it
+        if (!pending) pending = d;
+      });
+    }, 700);
+  }
+
+  // Save straight away when the page is being left.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && timer) {
+      clearTimeout(timer);
+      queue = queue.then(flush).catch((e) => onError?.(e));
+    }
+  });
+
+  return { name: 'cloud', read, write };
+}
+
+return { connect };
+})();
+
+// ---- ai.js
+const __m_ai = (() => {
+const { solve, poseSVG } = __m_figure;
+const { ASANAS, CATEGORIES } = __m_asanas;
+// Ask Claude to draw a new asana or adjust one, from the artifact version.
+// Claude replies with a pose in the same joint-angle format the built-in
+// figures use; everything it sends is checked and cleaned before it is drawn.
+
+
+
+let samplePromise = null;
+function getSample() {
+  if (!window.claude?.use) return Promise.resolve(null);
+  samplePromise ??= window.claude.use('sample').catch(() => null);
+  return samplePromise;
+}
+async function maxImages() {
+  const s = await getSample();
+  if (!s) return 0;
+  try { return (await s.limits())?.images?.maxCount ?? 0; } catch (e) { return 0; }
+}
+
+const CATS = CATEGORIES.filter(([k]) => k !== 'custom').map(([k]) => k);
+
+const FORMAT = `Figures are line stick figures defined by joint angles in degrees: 0 points right, 90 up, -90 down, 180 left. Side-view figures face RIGHT. The figure is placed so its lowest point rests on the floor.
+
+A pose is a JSON object with these fields, all optional:
+- "v": "f" for a front view (facing the viewer: wide-legged standing poses, cross-legged seats, lateral poses such as Trikonasana). Omit for a side view.
+- "s": [lowerBack, upperBack] spine angles from the pelvis. [90, 90] is upright. Any angle in the pose may instead be [angle, scale] to shorten that segment (scale 0.3 to 1) for foreshortening.
+- "h": neck angle from the top of the spine to the head centre (defaults to the upper-back angle).
+- "l": [thigh, shin, foot] for both legs, or "lL" and "lR" for each leg. Default [-90, -90] (standing). Foot is the angle from ankle to toes; 0 points the toes right.
+- "a": [upperArm, forearm] for both arms, or "aL" and "aR". An arm may instead be a target: {"to": "floor", "dx": 1.5} puts the hand on the floor 1.5 units right of the shoulder; add "dy": 1.2 to rest it on a block that high. {"to": "<joint>", "off": [dx, dy]} reaches a joint. Add "fit": 1 so the arm bends to reach exactly, and "b": 1 or -1 to choose which way the elbow bends.
+- Joints: P pelvis, M waist, C top of spine and shoulders, H head centre, hipL, hipR, kneeL, kneeR, ankleL, ankleR, toeL, toeR, shL, shR. Arms can only target these, or "floor".
+- "n": direction the nose points when the head is turned, in degrees ("c" for a face turned to the viewer, null for a hidden face). Omit to follow the neck.
+- "sw", "hw": shoulder and hip width (front views default 0 and 0.2).
+- "lift": hang the whole figure this far above the floor (rope poses).
+- "props", a list drawn in a light colour:
+  ["wall", joint, dx]: a vertical wall at that joint's x plus dx.
+  ["chair", joint, dx, facing]: a chair centred at the joint's x plus dx, seat 2.4 high, backrest on the right when facing is 1, on the left when -1.
+  ["box", joint, dx, width, height]: a block or bolster starting at the joint's x plus dx. height may be "under" to fill the gap under that joint.
+  ["rope", [joint, dx, dy], [joint, dx, dy]]: a rope between two points.
+Sizes: spine segments 1.45 each, neck 1.15, head radius 0.85, upper arm 1.95, forearm 2.05, thigh 2.35, shin 2.25, foot 0.8. Standing hip height is 4.6.`;
+
+const EXAMPLE_IDS = ['tadasana', 'utthita_trikonasana', 'uttanasana', 'adho_mukha_svanasana', 'dandasana', 'janu_sirsasana',
+  'sukhasana', 'savasana', 'salamba_sarvangasana', 'eka_pada_swastikasana', 'viparita_dandasana_chair', 'uttanasana_head_support'];
+const examples = () => ASANAS.filter((a) => EXAMPLE_IDS.includes(a.id))
+  .map((a) => `${a.name} (${a.en}): ${JSON.stringify(a.pose)}`).join('\n');
+
+// ---- checking what comes back
+const JOINTS = new Set(['P', 'M', 'C', 'H', 'shL', 'shR', 'hipL', 'hipR', 'kneeL', 'kneeR', 'ankleL', 'ankleR', 'toeL', 'toeR']);
+const PROP_JOINTS = new Set([...JOINTS, 'elbowL', 'elbowR', 'handL', 'handR']);
+const isNum = (x, lo = -720, hi = 720) => typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi;
+function seg(x) {
+  if (isNum(x)) return x;
+  if (Array.isArray(x) && x.length === 2 && isNum(x[0]) && isNum(x[1], 0.05, 3)) return [x[0], x[1]];
+  throw new Error('a joint angle is not a number or [angle, scale]');
+}
+function limb(x, n) {
+  if (!Array.isArray(x) || x.length < 2 || x.length > n) throw new Error('a limb must list ' + n + ' angles');
+  return x.map(seg);
+}
+function arm(x) {
+  if (Array.isArray(x)) return limb(x, 2);
+  if (!x || typeof x !== 'object') throw new Error('an arm must be angles or a target');
+  const to = String(x.to);
+  if (to !== 'floor' && !JOINTS.has(to)) throw new Error(`an arm targets "${to}", which is not a joint it can reach`);
+  const out = { to };
+  for (const k of ['dx', 'dy']) if (x[k] !== undefined) { if (!isNum(x[k], -20, 20)) throw new Error(k + ' must be a number'); out[k] = x[k]; }
+  if (x.off !== undefined) { if (!Array.isArray(x.off) || !isNum(x.off[0], -20, 20) || !isNum(x.off[1], -20, 20)) throw new Error('off must be [dx, dy]'); out.off = [x.off[0], x.off[1]]; }
+  if (x.b !== undefined) out.b = x.b < 0 ? -1 : 1;
+  if (x.fit) out.fit = 1;
+  if (x.k !== undefined && isNum(x.k, 0.3, 1)) out.k = x.k;
+  return out;
+}
+function point(x) {
+  if (!Array.isArray(x) || !PROP_JOINTS.has(String(x[0]))) throw new Error('a rope end must be [joint, dx, dy]');
+  return [String(x[0]), isNum(x[1], -20, 20) ? x[1] : 0, isNum(x[2], -20, 20) ? x[2] : 0];
+}
+function prop(x) {
+  if (!Array.isArray(x)) throw new Error('a prop must be a list');
+  const kind = String(x[0]);
+  const j = (v) => { if (!PROP_JOINTS.has(String(v))) throw new Error(`a ${kind} names "${v}", which is not a joint`); return String(v); };
+  const n = (v, lo, hi, d) => (v === undefined ? d : isNum(v, lo, hi) ? v : (() => { throw new Error(`a ${kind} has a bad number`); })());
+  if (kind === 'wall') return ['wall', j(x[1]), n(x[2], -20, 20, 0)];
+  if (kind === 'chair') return ['chair', j(x[1]), n(x[2], -20, 20, 0), x[3] < 0 ? -1 : 1];
+  if (kind === 'rope') return ['rope', point(x[1]), point(x[2])];
+  if (kind === 'box') {
+    const out = ['box', j(x[1]), n(x[2], -20, 20, 0), n(x[3], 0.2, 8, 1), x[4] === 'under' ? 'under' : n(x[4], 0.2, 8, 1)];
+    if (x[4] === 'under' && x[5] !== undefined) out.push(j(x[5]));
+    return out;
+  }
+  throw new Error(`unknown prop "${kind}"`);
+}
+function cleanPose(p) {
+  if (!p || typeof p !== 'object' || Array.isArray(p)) throw new Error('the pose is not an object');
+  const out = {};
+  if (p.v === 'f') out.v = 'f';
+  if (p.s !== undefined) out.s = limb(p.s, 2);
+  if (p.h !== undefined) out.h = seg(p.h);
+  for (const k of ['l', 'lL', 'lR']) if (p[k] !== undefined) out[k] = limb(p[k], 3);
+  for (const k of ['a', 'aL', 'aR']) if (p[k] !== undefined) out[k] = arm(p[k]);
+  if (p.n === null || p.n === 'c') out.n = p.n;
+  else if (p.n !== undefined) { if (!isNum(p.n)) throw new Error('n must be an angle, "c" or null'); out.n = p.n; }
+  for (const k of ['sw', 'hw', 'pt']) if (p[k] !== undefined) { if (!isNum(p[k], -3, 3)) throw new Error(k + ' is out of range'); out[k] = p[k]; }
+  if (p.lift !== undefined) { if (!isNum(p.lift, 0, 6)) throw new Error('lift is out of range'); out.lift = p.lift; }
+  if (p.top) out.top = 1;
+  if (p.props !== undefined) {
+    if (!Array.isArray(p.props) || p.props.length > 6) throw new Error('props must be a short list');
+    out.props = p.props.map(prop);
+  }
+  // It has to draw.
+  const J = solve(out);
+  for (const [k, v] of Object.entries(J)) if (!Number.isFinite(v[0]) || !Number.isFinite(v[1])) throw new Error('joint ' + k + ' did not resolve');
+  const xs = Object.values(J).map((v) => v[0]);
+  const ys = Object.values(J).map((v) => v[1]);
+  if (Math.max(...xs) - Math.min(...xs) > 24 || Math.max(...ys) > 24) throw new Error('the figure is far too large');
+  poseSVG(out);
+  return out;
+}
+
+// ---- pictures for Claude to look at
+const RASTER_STYLE = '<style>.fk{fill:none;stroke:#111;stroke-linecap:round;stroke-linejoin:round}.fh{fill:#fff;stroke:#111}.fd{fill:#111}.fw,.fp,.fr{fill:none;stroke:#8a7a60;stroke-linecap:round}</style>';
+function toPng(draw) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, 512, 512);
+  return Promise.resolve(draw(g)).then(() => new Promise((ok) => c.toBlob(ok, 'image/png')));
+}
+function poseImage(pose) {
+  const svg = poseSVG(pose).replace('<svg class="fig"', '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"').replace('aria-hidden="true">', 'aria-hidden="true">' + RASTER_STYLE);
+  return toPng((g) => new Promise((ok, no) => {
+    const img = new Image();
+    img.onload = () => { g.drawImage(img, 0, 0, 512, 512); ok(); };
+    img.onerror = no;
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }));
+}
+function scribbleImage(strokes) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const st of strokes) for (const [x, y] of st) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const k = 420 / Math.max(x1 - x0, y1 - y0, 1);
+  return toPng((g) => {
+    g.strokeStyle = '#111'; g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const st of strokes) {
+      g.beginPath();
+      st.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](46 + (x - x0) * k, 46 + (y - y0) * k));
+      if (st.length === 1) g.lineTo(46 + (st[0][0] - x0) * k + 0.1, 46 + (st[0][1] - y0) * k);
+      g.stroke();
+    }
+  });
+}
+
+// ---- the requests
+async function ask(prompt, { images, signal, onText }) {
+  const sample = await getSample();
+  if (!sample) throw { code: 'not_granted', message: 'Claude is not available here' };
+  const opts = { signal, onText, modelTier: 'complex', cache: false };
+  if (images.length) opts.images = images.slice(0, await maxImages());
+  let last = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const text = attempt === 0 ? prompt
+      : prompt + `\n\nYour previous reply could not be drawn (${last}). Fix that and reply again with only the JSON.`;
+    const reply = await sample.json(text, opts);
+    try {
+      return { ...reply, pose: cleanPose(reply?.pose) };
+    } catch (e) {
+      last = e.message;
+    }
+  }
+  throw { code: 'bad_pose', message: last };
+}
+
+function requestNew({ name, details, scribble }, { signal, onText } = {}) {
+  const prompt = `You draw stick figures of yoga asanas (Iyengar style) for a practice journal app.
+
+${FORMAT}
+
+Built-in examples, to match their style and proportions:
+${examples()}
+
+Draw a new asana: "${name}".${details ? `\nThe person describes it as: ${details}` : ''}${scribble ? '\nThe attached image is the person\'s own quick scribble of it: follow its shape, direction and any props in it.' : ''}
+Use a side view unless the pose reads better from the front. Draw props (wall, chair, block, bolster, ropes) when the description or scribble uses them.
+
+Reply with only this JSON:
+{"name": "the Sanskrit name in standard English spelling, e.g. Utthita Trikonasana", "en": "a short English description, under 60 characters", "cat": one of ${JSON.stringify(CATS)}, "sided": true if it is practised on each side, "pose": {the pose}, "note": "one short sentence on what you drew"}`;
+  return ask(prompt, { images: scribble ? [scribble] : [], signal, onText });
+}
+
+function requestAdjust({ name, en, pose, change, current, scribble }, { signal, onText } = {}) {
+  const imgs = [current, scribble].filter(Boolean);
+  const prompt = `You draw stick figures of yoga asanas (Iyengar style) for a practice journal app.
+
+${FORMAT}
+
+Built-in examples, to match their style and proportions:
+${examples()}
+
+This is the current figure for ${name} (${en}):
+${JSON.stringify(pose)}
+${current ? 'The first attached image shows how it is drawn now.' : ''}${scribble ? ` The ${current ? 'second' : 'attached'} image is the person's own scribble of how it should look.` : ''}
+
+The person asks for this change: ${change || 'match the scribble'}
+Change only what is needed and keep the rest of the figure as it is.
+
+Reply with only this JSON:
+{"pose": {the corrected pose}, "note": "one short sentence on what you changed"}`;
+  return ask(prompt, { images: imgs, signal, onText });
+}
+
+function errorText(e) {
+  switch (e?.code) {
+    case 'cancelled': return '';
+    case 'not_granted': case 'sampling_disabled': case 'not_declared': case 'capability_disabled': case 'capability_removed':
+      return 'Claude isn’t available to this page. Allow it from the artifact’s permissions, then try again.';
+    case 'rate_limited': return e.reason === 'usage_limit' ? 'You’ve reached your Claude usage limit. Try again later.' : 'Too many requests at once. Wait a moment and try again.';
+    case 'session_expired': return 'Your Claude session expired. Sign in again, then try again.';
+    case 'refused': return 'Claude declined this request. Try describing it differently.';
+    case 'invalid_json': case 'empty_completion': case 'bad_pose': return 'Claude’s drawing didn’t come out right. Try again, or describe it a little differently.';
+    case 'image_rejected': return 'The sketch couldn’t be sent. Clear it and try again.';
+    default: return 'Something went wrong reaching Claude. Try again.';
+  }
+}
+
+return { getSample, maxImages, CATS, cleanPose, poseImage, scribbleImage, requestNew, requestAdjust, errorText };
+})();
+
+// ---- app.js
+(() => {
+const { ASANAS, CATEGORIES, SKETCH_SEEDS } = __m_asanas;
+const { poseSVG, poseStrokes, strokesSVG } = __m_figure;
+const { toCloud, mirrorCloud, distance, recognize } = __m_recognizer;
+const { createPad } = __m_pad;
+const store = __m_store;
+const ai = __m_ai;
+const { connect: connectCloud } = __m_cloud;
+
+
+
+
+
+
+
+const VERSION = '1.7.0';
+// Inside a Claude artifact viewer: data lives in the person's Claude account,
+// screens are switched in memory, and Claude can draw new figures.
+const EMBED = !!window.claude?.use;
+const app = document.getElementById('app');
+const layer = document.getElementById('layer');
+
+// ---------------------------------------------------------------- helpers
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat(3)) {
+    if (kid == null || kid === false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+
+const svg = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
+const ICON = {
+  plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  back: svg('<path d="M15 5l-7 7 7 7"/>'),
+  next: svg('<path d="M9 5l7 7-7 7"/>'),
+  more: svg('<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'),
+  play: svg('<path d="M7 4.5v15l12-7.5z"/>'),
+  pause: svg('<path d="M8 5v14M16 5v14"/>'),
+  timer: svg('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5"/>'),
+  edit: svg('<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>'),
+  trash: svg('<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/>'),
+  copy: svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
+  undo: svg('<path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12H9"/>'),
+  x: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  search: svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
+  list: svg('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+  book: svg('<path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M5 16a4 4 0 0 1 4-4h10"/>'),
+  gear: svg('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'),
+  down: svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),
+  up: svg('<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>'),
+  type: svg('<path d="M5 7V5h14v2M12 5v14M9 19h6"/>'),
+  left: svg('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
+  right: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  insert: svg('<path d="M12 8v8M8 12h8"/><rect x="3.5" y="3.5" width="17" height="17" rx="4"/>'),
+  restart: svg('<path d="M5 12a7 7 0 1 0 2.2-5.1"/><path d="M5 4v4h4"/>'),
+  spark: svg('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5"/>'),
+  note: svg('<path d="M6 3h9l4 4v14H6z"/><path d="M9 8h4M9 12h7M9 16h7"/>'),
+};
+const icon = (name) => h('span', { class: 'ic', html: ICON[name] });
+const iconBtn = (name, label, onclick, cls = '') => h('button', { class: 'iconbtn ' + cls, 'aria-label': label, onclick }, icon(name));
+
+let toastTimer;
+function toast(msg) {
+  document.querySelector('.toast')?.remove();
+  const t = h('div', { class: 'toast' }, msg);
+  document.body.append(t);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.remove(), 1900);
+}
+
+function fmtDate(ts) {
+  const d = new Date(ts);
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  if (sameDay) return 'today ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const opts = { day: 'numeric', month: 'short' };
+  if (d.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
+  return d.toLocaleDateString([], opts);
+}
+function fmtDuration(sec) {
+  const m = Math.round(sec / 60);
+  if (sec < 60) return sec + ' s';
+  return m + ' min';
+}
+
+// ---------------------------------------------------------------- overlays
+function openSheet(build, { full = false, title = '' } = {}) {
+  const close = () => { back.remove(); onClose?.(); };
+  let onClose = null;
+  const body = h('div', { class: 'sbody' });
+  const sheet = h('div', { class: 'sheet' + (full ? ' full' : '') },
+    h('div', { class: 'grab' }),
+    h('div', { class: 'shead' }, h('h2', { class: 'grow' }, title), iconBtn('x', 'Close', () => close())),
+    body);
+  const back = h('div', { class: 'backdrop', onclick: (e) => { if (e.target === back) close(); } }, sheet);
+  layer.append(back);
+  const api = { close, body, sheet, set onClose(fn) { onClose = fn; } };
+  build(api);
+  return api;
+}
+
+function menuSheet(title, items) {
+  openSheet((s) => {
+    s.body.append(h('div', { class: 'menu' }, items.filter(Boolean).map((it) =>
+      h('button', { class: 'btn' + (it.danger ? ' danger' : ''), onclick: () => { s.close(); it.run(); } }, icon(it.icon), it.label))));
+  }, { title });
+}
+
+function dialog({ title, text, input, ok = 'OK', danger = false }) {
+  return new Promise((resolve) => {
+    const field = input != null ? h('input', { type: 'text', value: input, maxlength: 80, enterkeyhint: 'done' }) : null;
+    const done = (val) => { back.remove(); resolve(val); };
+    const confirm = () => done(field ? field.value.trim() : true);
+    const box = h('div', { class: 'dialog' },
+      h('h3', {}, title),
+      text ? h('div', { class: 'muted' }, text) : null,
+      field,
+      h('div', { class: 'row' },
+        h('button', { class: 'btn', onclick: () => done(null) }, 'Cancel'),
+        h('button', { class: 'btn ' + (danger ? 'danger' : 'primary'), onclick: confirm }, ok)));
+    const back = h('div', { class: 'backdrop', style: { alignItems: 'center' }, onclick: (e) => { if (e.target === back) done(null); } }, box);
+    layer.append(back);
+    if (field) {
+      field.addEventListener('keydown', (e) => { if (e.key === 'Enter') confirm(); });
+      setTimeout(() => { field.focus(); field.select(); }, 60);
+    }
+  });
+}
+
+// ---------------------------------------------------------------- library
+const builtinById = new Map(ASANAS.map((a) => [a.id, a]));
+// A built-in asana with any shape change the person asked Claude for.
+const effective = (a) => { const p = store.db().poses?.[a.id]; return p ? { ...a, pose: p, adjusted: true } : a; };
+const customAsanas = () => store.db().custom.map((c) => ({
+  id: c.id, name: c.name, en: c.en || 'My asana', custom: true, made: !!c.pose,
+  cat: c.pose && ai.CATS.includes(c.cat) ? c.cat : 'custom', sided: !!c.sided, strokes: c.strokes, pose: c.pose,
+}));
+const allAsanas = () => [...ASANAS.map(effective), ...customAsanas()];
+const asana = (id) => { const b = builtinById.get(id); return b ? effective(b) : customAsanas().find((c) => c.id === id); };
+const shapesChanged = () => { figCache.clear(); seedTemplates = null; rebuildTemplates(); };
+const nameOf = (a) => store.db().names[a.id] || a.name;
+
+const figCache = new Map();
+function figure(a, mirror = false) {
+  if (!a) return '';
+  if (!a.pose) return strokesSVG(a.strokes, { mirror });
+  const key = a.id + (mirror ? '|m' : '');
+  if (!figCache.has(key)) figCache.set(key, poseSVG(a.pose, { mirror }));
+  return figCache.get(key);
+}
+const figBox = (a, mirror) => h('div', { class: 'figbox', html: figure(a, mirror) });
+
+// ---- recognition templates
+let seedTemplates = null;
+let templates = [];
+function buildSeeds() {
+  seedTemplates = [];
+  const pushBoth = (id, strokes, weight) => {
+    const cloud = toCloud(strokes);
+    if (!cloud) return;
+    seedTemplates.push({ id, cloud, weight });
+    const m = mirrorCloud(cloud);
+    if (distance(cloud, m) > 1.2) seedTemplates.push({ id, cloud: m, weight });
+  };
+  for (const a of ASANAS.map(effective)) {
+    // Prop versions are matched only with their wall, chair or rope drawn,
+    // so a plain scribble still finds the plain asana first.
+    // In a close call the plain asana wins: a lone line could be a leg or a wall.
+    const props = !!a.pose.props;
+    const weight = props ? 1.15 : 1;
+    pushBoth(a.id, poseStrokes(a.pose, { head: true, props }), weight);
+    pushBoth(a.id, poseStrokes(a.pose, { head: false, props }), weight);
+  }
+  for (const [id, list] of Object.entries(SKETCH_SEEDS)) for (const strokes of list) pushBoth(id, strokes, 0.85);
+}
+function rebuildTemplates() {
+  if (!seedTemplates) buildSeeds();
+  const user = [];
+  const d = store.db();
+  for (const c of d.custom) {
+    const outlines = c.pose ? [poseStrokes(c.pose, { head: true, props: !!c.pose.props }), poseStrokes(c.pose, { head: false, props: !!c.pose.props })] : [c.strokes];
+    for (const strokes of outlines) {
+      const cloud = toCloud(strokes);
+      if (cloud) user.push({ id: c.id, cloud, weight: c.pose ? 1 : 0.85 });
+    }
+  }
+  const known = new Set(allAsanas().map((a) => a.id));
+  for (const [id, list] of Object.entries(d.samples)) {
+    if (!known.has(id)) continue;
+    for (const strokes of list) {
+      const cloud = toCloud(strokes);
+      if (cloud) user.push({ id, cloud, weight: 0.8 });
+    }
+  }
+  templates = seedTemplates.concat(user);
+}
+
+// ---------------------------------------------------------------- router
+let cleanup = null;
+let memHash = '';
+const currentHash = () => (EMBED ? memHash : location.hash);
+function go(hash) {
+  if (EMBED) { memHash = hash; route(); return; }
+  if (location.hash === hash) route();
+  else location.hash = hash;
+}
+function route() {
+  cleanup?.();
+  cleanup = null;
+  layer.replaceChildren();
+  const [, view = '', id, extra] = currentHash().split('/');
+  const seq = id ? store.getSequence(id) : null;
+  const entry = view === 'j' && id ? store.getEntry(id) : null;
+  app.replaceChildren();
+  if (view === 's' && seq) viewSequence(seq);
+  else if (view === 'e' && seq) viewEdit(seq);
+  else if (view === 'p' && seq) viewPlay(seq, extra === 'timed');
+  else if (view === 'asanas') viewAsanas();
+  else if (view === 'j' && entry) viewNote(entry);
+  else if (view === 'journal' || view === 'j') viewJournal();
+  else if (view === 'settings') viewSettings();
+  else viewHome();
+}
+if (!EMBED) window.addEventListener('hashchange', route);
+
+function tabs(active) {
+  const tab = (key, hash, ic, label) => h('button', { class: active === key ? 'on' : '', onclick: () => go(hash) }, icon(ic), label);
+  return h('nav', { class: 'tabs' },
+    tab('home', '#/', 'list', 'Sequences'),
+    tab('journal', '#/journal', 'note', 'Journal'),
+    tab('asanas', '#/asanas', 'book', 'Asanas'),
+    tab('settings', '#/settings', 'gear', 'Settings'));
+}
+
+// ---------------------------------------------------------------- sequences
+function expandSteps(seq) {
+  const out = [];
+  for (const st of seq.steps) {
+    const a = asana(st.asana);
+    if (!a) continue;
+    if (a.sided && st.side === 'both') out.push({ st, a, side: 'R' }, { st, a, side: 'L' });
+    else out.push({ st, a, side: a.sided ? st.side : null });
+  }
+  return out;
+}
+const holdOf = (st) => st.hold ?? store.db().settings.hold;
+const totalSeconds = (seq) => expandSteps(seq).reduce((sum, x) => sum + holdOf(x.st), 0);
+const validSteps = (seq) => seq.steps.filter((st) => asana(st.asana));
+
+async function renameSequence(seq, then) {
+  const name = await dialog({ title: 'Rename sequence', input: seq.title, ok: 'Save' });
+  if (!name) return;
+  seq.title = name;
+  store.touch(seq);
+  then?.();
+}
+async function removeSequence(seq, then) {
+  const ok = await dialog({ title: 'Delete this sequence?', text: `“${seq.title}” will be removed from this phone.`, ok: 'Delete', danger: true });
+  if (!ok) return;
+  store.deleteSequence(seq.id);
+  then?.();
+}
+function sequenceMenu(seq, { fromList }) {
+  const has = validSteps(seq).length > 0;
+  menuSheet(seq.title, [
+    fromList && has && { icon: 'play', label: 'Practice', run: () => go(`#/p/${seq.id}`) },
+    fromList && { icon: 'edit', label: 'Edit', run: () => go(`#/e/${seq.id}`) },
+    { icon: 'type', label: 'Rename', run: () => renameSequence(seq, route) },
+    { icon: 'copy', label: 'Duplicate', run: () => { const c = store.duplicateSequence(seq.id); toast('Duplicated'); go(fromList ? '#/' : `#/s/${c.id}`); } },
+    { icon: 'trash', label: 'Delete', danger: true, run: () => removeSequence(seq, () => go('#/')) },
+  ]);
+}
+
+function viewHome() {
+  const s = store.db().settings;
+  const list = [...store.db().sequences];
+  if (s.sort === 'name') list.sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true }));
+  else list.sort((a, b) => b.updatedAt - a.updatedAt);
+
+  const width0 = window.innerWidth;
+  const perRow = Math.max(4, Math.floor((width0 - 58 + 2) / 40));
+  const onResize = () => { if (window.innerWidth !== width0) route(); };
+  window.addEventListener('resize', onResize);
+  cleanup = () => window.removeEventListener('resize', onResize);
+
+  const sortBtn = (key, label) => h('button', { class: s.sort === key ? 'on' : '', onclick: () => { s.sort = key; store.save(); route(); } }, label);
+  const cards = list.map((seq) => {
+    const steps = validSteps(seq);
+    // preview: up to two rows of figures, the last cell becoming "+N" when there are more
+    const shown = steps.length <= perRow * 2 ? steps : steps.slice(0, perRow * 2 - 1);
+    return h('div', { class: 'card', onclick: () => go(`#/s/${seq.id}`) },
+      h('div', { class: 'row' },
+        h('div', { class: 'grow' },
+          h('h3', {}, seq.title),
+          h('div', { class: 'meta' }, `${steps.length} ${steps.length === 1 ? 'asana' : 'asanas'} · edited ${fmtDate(seq.updatedAt)}`)),
+        iconBtn('more', 'More', (e) => { e.stopPropagation(); sequenceMenu(seq, { fromList: true }); })),
+      steps.length ? h('div', { class: 'thumbs' },
+        shown.map((st) => figBox(asana(st.asana))),
+        steps.length > shown.length ? h('div', { class: 'more' }, `+${steps.length - shown.length}`) : null) : null);
+  });
+
+  const create = () => { const seq = store.newSequence(); go(`#/e/${seq.id}`); };
+  app.append(h('div', { class: 'view', style: { position: 'relative' } },
+    h('header', { class: 'top big' },
+      h('h1', { class: 'grow' }, 'Practice Journal'),
+      list.length > 1 ? h('div', { class: 'seg' }, sortBtn('edited', 'Recent'), sortBtn('name', 'A–Z')) : null),
+    h('div', { class: 'scroll' },
+      list.length ? h('div', { class: 'cards' }, cards)
+        : h('div', { class: 'empty' },
+          h('div', { html: figure(builtinById.get('vrksasana')) }),
+          h('h3', {}, 'No sequences yet'),
+          h('div', {}, 'Scribble stick figures and string them into a sequence for your home practice.'))),
+    h('button', { class: 'fab', onclick: create }, icon('plus'), 'New sequence'),
+    tabs('home')));
+}
+
+// ---- overview: the whole sequence on one page, with arrows
+function viewSequence(seq) {
+  const steps = validSteps(seq);
+  const flow = h('div', { class: 'flow' }, steps.map((st) => {
+    const a = asana(st.asana);
+    const sub = [];
+    if (a.sided) sub.push(st.side === 'both' ? 'R · L' : st.side === 'R' ? 'Right' : 'Left');
+    if (st.hold != null) sub.push(st.hold + ' s');
+    if (st.note) sub.push(st.note);
+    return h('div', { class: 'ftile' }, figBox(a), h('div', { class: 'nm' }, nameOf(a)), sub.length ? h('div', { class: 'sub' }, sub.join(' · ')) : null);
+  }));
+  const scroll = h('div', { class: 'scroll' },
+    steps.length ? flow : h('div', { class: 'empty' }, h('h3', {}, 'Empty sequence'), h('div', {}, 'Tap Edit to scribble some asanas in.')));
+
+  const fit = () => {
+    const n = steps.length;
+    if (!n) return;
+    const w = scroll.clientWidth - 40;
+    const hgt = scroll.clientHeight - 30;
+    let cols = 3;
+    for (let c = 2; c <= 8; c++) {
+      cols = c;
+      const tile = (w - (c - 1) * 14) / c;
+      if (Math.ceil(n / c) * (tile + 40) <= hgt) break;
+      if (tile < 58) { cols = Math.min(c, 5); break; }
+    }
+    if (n < cols) cols = Math.max(n, 2);
+    flow.style.setProperty('--cols', cols);
+  };
+
+  app.append(h('div', { class: 'view' },
+    h('header', { class: 'top' },
+      iconBtn('back', 'Back', () => go('#/')),
+      h('h2', { class: 'grow' }, seq.title),
+      iconBtn('more', 'More', () => sequenceMenu(seq, { fromList: false }))),
+    h('div', { class: 'actions' },
+      h('button', { class: 'btn primary', disabled: !steps.length, onclick: () => go(`#/p/${seq.id}`) }, icon('play'), 'Practice'),
+      h('button', { class: 'btn', disabled: !steps.length, onclick: () => go(`#/p/${seq.id}/timed`) }, icon('timer'), 'Timed'),
+      h('button', { class: 'btn', onclick: () => go(`#/e/${seq.id}`) }, icon('edit'), 'Edit')),
+    steps.length ? h('div', { class: 'note', style: { padding: '0 18px 6px' } },
+      `${steps.length} asanas · about ${fmtDuration(totalSeconds(seq))} timed`) : null,
+    scroll));
+  fit();
+  window.addEventListener('resize', fit);
+  cleanup = () => window.removeEventListener('resize', fit);
+}
+
+// ---------------------------------------------------------------- asana picker / library
+function asanaBrowser(container, onPick) {
+  let cat = 'all';
+  let q = '';
+  const grid = h('div', { class: 'scroll' });
+  const chips = h('div', { class: 'chips' });
+  const input = h('input', { type: 'search', placeholder: 'Search asanas', autocapitalize: 'off', autocomplete: 'off', oninput: () => { q = input.value.trim().toLowerCase(); draw(); } });
+
+  function draw() {
+    const d = store.db();
+    const cats = [['all', 'All'], ...CATEGORIES.filter(([k]) => k !== 'custom' || d.custom.length)];
+    chips.replaceChildren(...cats.map(([k, label]) => h('button', { class: 'chip' + (cat === k ? ' on' : ''), onclick: () => { cat = k; draw(); } }, label)));
+    const list = allAsanas().filter((a) => (cat === 'all' || a.cat === cat) &&
+      (!q || nameOf(a).toLowerCase().includes(q) || a.name.toLowerCase().includes(q) || a.en.toLowerCase().includes(q)));
+    grid.replaceChildren();
+    if (!list.length) {
+      const typed = input.value.trim();
+      grid.append(h('div', { class: 'empty' }, h('div', {}, 'No asana matches “' + typed + '”.'),
+        h('button', { class: 'btn primary ai-only', style: { marginTop: '14px' }, onclick: () => requestSheet({ name: typed, onDone: draw }) }, icon('spark'), 'Ask Claude to draw it')));
+      return;
+    }
+    for (const [k, label] of CATEGORIES) {
+      const items = list.filter((a) => a.cat === k);
+      if (!items.length) continue;
+      if (cat === 'all') grid.append(h('div', { class: 'cathead' }, label));
+      grid.append(h('div', { class: 'grid' }, items.map((a) => {
+        const n = d.samples[a.id]?.length;
+        return h('button', { class: 'acard', onclick: () => onPick(a) }, figBox(a), h('div', { class: 'nm' }, nameOf(a)), n ? h('span', { class: 'badge' }, n) : null);
+      })));
+    }
+  }
+  draw();
+  container.append(h('div', { class: 'search' }, icon('search'), input), chips, grid);
+  return { redraw: draw };
+}
+
+function viewAsanas() {
+  const view = h('div', { class: 'view' },
+    h('header', { class: 'top big' }, h('h1', { class: 'grow' }, 'Asanas'),
+      h('button', { class: 'btn small ai-only', onclick: () => requestSheet({ onDone: () => browser.redraw() }) }, icon('spark'), 'Request'),
+      h('button', { class: 'btn small', onclick: () => customAsanaSheet(() => browser.redraw()) }, icon('plus'), 'My own')));
+  const browser = asanaBrowser(view, (a) => asanaSheet(a, () => browser.redraw()));
+  view.append(tabs('asanas'));
+  app.append(view);
+}
+
+function padBlock({ short = true, hint }) {
+  const canvas = h('canvas', { class: 'pad' + (short ? ' short' : '') });
+  let pad;
+  const tools = h('div', { class: 'padtools' },
+    iconBtn('undo', 'Undo stroke', () => pad.undo()),
+    iconBtn('x', 'Clear', () => pad.clear()));
+  const wrap = h('div', { class: 'padwrap', style: { padding: '0', background: 'none' } }, canvas, tools,
+    hint ? h('div', { class: 'note' }, hint) : null);
+  return { wrap, canvas, init: (onChange) => (pad = createPad(canvas, onChange)), get pad() { return pad; } };
+}
+
+// Teach: an asana's details, your scribbles for it, and a pad to add more.
+function asanaSheet(a, onChange) {
+  openSheet((s) => {
+    const d = store.db();
+    const samplesBox = h('div', { class: 'samples' });
+    const drawSamples = () => {
+      const list = d.samples[a.id] ?? [];
+      samplesBox.replaceChildren(...(list.length ? list.map((strokes, i) =>
+        h('div', { class: 'sample', html: strokesSVG(strokes) },
+          h('button', { 'aria-label': 'Delete scribble', html: ICON.x, onclick: () => { store.removeSample(a.id, i); rebuildTemplates(); drawSamples(); onChange?.(); } })))
+        : [h('div', { class: 'muted small' }, builtin ? 'None yet — the app is matching against the illustration’s outline.' : 'None yet — the app is matching against your drawing above.')]));
+    };
+    const pb = padBlock({ hint: 'Draw this asana the way you would scribble it, then save. A few samples make matching more reliable.' });
+    const saveBtn = h('button', { class: 'btn primary', disabled: true, onclick: () => {
+      store.addSample(a.id, pb.pad.strokes);
+      rebuildTemplates();
+      pb.pad.clear();
+      drawSamples();
+      onChange?.();
+      toast('Scribble saved');
+    } }, 'Save scribble');
+    const title = h('h3', {}, nameOf(a));
+    const builtin = builtinById.has(a.id);
+    const hero = figBox(a);
+    const notes = entriesFor(a.id);
+    const noteList = h('div', { class: 'nlist' },
+      notes.map((e) => h('button', { class: 'nrow', onclick: () => { s.close(); go(`#/j/${e.id}`); } },
+        h('b', {}, fmtDay(e.date)), h('span', {}, e.text.trim() || 'No text'))),
+      h('button', { class: 'btn small', style: { alignSelf: 'flex-start' }, onclick: () => { const e = store.newEntry({ asanas: [a.id] }); s.close(); go(`#/j/${e.id}`); } }, icon('plus'), 'Write a note'));
+    s.body.append(
+      h('div', { class: 'hero' }, hero, h('div', { class: 'grow' }, title, h('div', { class: 'muted' }, a.en),
+        a.sided ? h('div', { class: 'muted small' }, 'Practised on both sides') : null,
+        a.adjusted ? h('div', { class: 'muted small' }, 'Shape adjusted by Claude') : a.made ? h('div', { class: 'muted small' }, 'Drawn by Claude') : null)),
+      h('div', { class: 'row wrap', style: { marginTop: '12px' } },
+        a.pose ? h('button', { class: 'btn small ai-only', onclick: () => requestSheet({ asana: asana(a.id), onDone: () => { s.close(); asanaSheet(asana(a.id), onChange); onChange?.(); } }) }, icon('spark'), 'Adjust shape') : null,
+        a.adjusted ? h('button', { class: 'btn small', onclick: async () => {
+          if (!await dialog({ title: 'Restore the original shape?', text: 'Claude’s adjustment will be removed.', ok: 'Restore' })) return;
+          store.setPose(a.id, null);
+          shapesChanged();
+          s.close();
+          asanaSheet(asana(a.id), onChange);
+          onChange?.();
+        } }, icon('restart'), 'Original shape') : null,
+        h('button', { class: 'btn small', onclick: async () => {
+          const name = await dialog({ title: 'Rename asana', text: builtin ? `Standard name: ${a.name}. Leave empty to restore it.` : '', input: nameOf(a), ok: 'Save' });
+          if (name == null) return;
+          if (builtin) { if (!name || name === a.name) delete d.names[a.id]; else d.names[a.id] = name; }
+          else if (name) d.custom.find((c) => c.id === a.id).name = name;
+          store.save();
+          title.textContent = nameOf(asana(a.id));
+          onChange?.();
+        } }, icon('type'), 'Rename'),
+        !builtin ? h('button', { class: 'btn small danger', onclick: async () => {
+          const ok = await dialog({ title: 'Delete this asana?', text: 'It will also disappear from any sequence that uses it.', ok: 'Delete', danger: true });
+          if (!ok) return;
+          store.removeCustom(a.id);
+          rebuildTemplates();
+          s.close();
+          onChange?.();
+        } }, icon('trash'), 'Delete') : null),
+      h('div', { class: 'field' }, h('label', {}, notes.length ? `Journal notes (${notes.length})` : 'Journal notes'), noteList),
+      h('div', { class: 'field' }, h('label', {}, 'My scribbles for this asana'), samplesBox),
+      h('div', { class: 'field' }, h('label', {}, 'Teach a new scribble'), pb.wrap),
+      h('div', { class: 'row', style: { marginTop: '10px', justifyContent: 'flex-end' } }, saveBtn));
+    drawSamples();
+    pb.init((strokes) => { saveBtn.disabled = !strokes.length; });
+    s.onClose = () => pb.pad.destroy();
+  }, { title: 'Asana' });
+}
+
+// Ask Claude to draw a new asana, or to adjust the shape of one.
+function requestSheet({ asana: target = null, name: startName = '', onDone } = {}) {
+  const adjust = !!target;
+  openSheet((s) => {
+    let ctl = null;
+    let result = null;
+    const nameIn = h('input', { type: 'text', id: 'req-name', value: startName, maxlength: 60, autocapitalize: 'words', placeholder: 'e.g. Bharadvajasana on a chair' });
+    const textIn = h('textarea', { class: 'jarea', id: 'req-text', style: { minHeight: '96px', marginTop: '0' },
+      placeholder: adjust ? 'What should change? e.g. “the bent leg folds under the thigh”, “torso folds forward”, “add a block under the hand”' : 'How is it done? Props, which leg, where the hands go. Optional.' });
+    const pb = padBlock({ hint: adjust ? 'Optional: sketch how it should look.' : 'Optional: scribble it, and Claude will follow your drawing.' });
+    const status = h('div', { class: 'reqstatus', hidden: true });
+    const preview = h('div', { class: 'reqresult', hidden: true });
+    const askBtn = h('button', { class: 'btn primary' }, icon('spark'), adjust ? 'Ask Claude to adjust it' : 'Ask Claude to draw it');
+    const stopBtn = h('button', { class: 'btn', hidden: true, onclick: () => ctl?.abort() }, 'Stop');
+    const check = () => { askBtn.disabled = !!ctl || (adjust ? !textIn.value.trim() && pb.pad.isEmpty() : !nameIn.value.trim()); };
+    nameIn.addEventListener('input', check);
+    textIn.addEventListener('input', check);
+
+    function showResult(r) {
+      result = r;
+      preview.hidden = false;
+      preview.replaceChildren();
+      const fig = h('div', { class: 'figbox', html: poseSVG(r.pose) });
+      if (adjust) {
+        preview.append(h('div', { class: 'compare' },
+          h('div', {}, h('div', { class: 'figbox', html: figure(target) }), h('div', { class: 'muted small' }, 'Now')),
+          h('div', { class: 'arrow', html: ICON.right }),
+          h('div', {}, fig, h('div', { class: 'muted small' }, 'Claude’s version'))));
+      } else {
+        preview.append(h('div', { class: 'compare' }, h('div', { style: { gridColumn: '1 / -1' } }, fig)));
+      }
+      if (r.note) preview.append(h('p', { class: 'muted small' }, String(r.note)));
+      let save;
+      if (adjust) {
+        save = h('button', { class: 'btn primary' }, 'Use this shape');
+        save.onclick = () => {
+          store.setPose(target.id, r.pose);
+          shapesChanged();
+          toast('Shape updated');
+          s.close();
+          onDone?.();
+        };
+      } else {
+        const nm = h('input', { type: 'text', id: 'req-final-name', value: String(r.name || nameIn.value).slice(0, 60), maxlength: 60 });
+        const en = h('input', { type: 'text', id: 'req-final-en', value: String(r.en || '').slice(0, 80), maxlength: 80 });
+        const cat = h('select', { id: 'req-cat' }, CATEGORIES.filter(([k]) => k !== 'custom').map(([k, label]) => h('option', { value: k, selected: k === r.cat }, label)));
+        const sided = h('input', { type: 'checkbox', id: 'req-sided' });
+        sided.checked = !!r.sided;
+        preview.append(
+          h('div', { class: 'field' }, h('label', { for: 'req-final-name' }, 'Name'), nm),
+          h('div', { class: 'field' }, h('label', { for: 'req-final-en' }, 'English'), en),
+          h('div', { class: 'field row wrap' }, h('div', { class: 'grow' }, h('label', { for: 'req-cat' }, 'Group'), cat),
+            h('label', { class: 'check', for: 'req-sided' }, sided, 'Both sides')));
+        save = h('button', { class: 'btn primary' }, 'Add to library');
+        save.onclick = () => {
+          if (!nm.value.trim()) { nm.focus(); return; }
+          const c = store.addMadeAsana({ name: nm.value.trim(), en: en.value.trim(), cat: cat.value, sided: sided.checked, pose: r.pose });
+          shapesChanged();
+          toast('Added ' + c.name);
+          s.close();
+          onDone?.();
+          asanaSheet(asana(c.id), onDone);
+        };
+      }
+      preview.append(h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '12px' } },
+        h('button', { class: 'btn', onclick: run }, 'Try again'), save));
+      preview.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+    }
+
+    async function run() {
+      ctl = new AbortController();
+      check();
+      stopBtn.hidden = false;
+      status.hidden = false;
+      status.textContent = 'Claude is drawing. This usually takes under a minute.';
+      preview.hidden = true;
+      try {
+        const scribble = pb.pad.isEmpty() ? null : await ai.scribbleImage(pb.pad.strokes);
+        const opts = { signal: ctl.signal, onText: () => { status.textContent = 'Claude is drawing. Almost there.'; } };
+        const r = adjust
+          ? await ai.requestAdjust({ name: nameOf(target), en: target.en, pose: target.pose, change: textIn.value.trim(),
+              current: await ai.poseImage(target.pose).catch(() => null), scribble }, opts)
+          : await ai.requestNew({ name: nameIn.value.trim(), details: textIn.value.trim(), scribble }, opts);
+        status.hidden = true;
+        showResult(r);
+      } catch (e) {
+        const msg = ai.errorText(e);
+        status.hidden = !msg;
+        status.textContent = msg;
+      } finally {
+        ctl = null;
+        stopBtn.hidden = true;
+        check();
+      }
+    }
+    askBtn.onclick = run;
+
+    if (adjust) s.body.append(h('div', { class: 'hero' }, figBox(target), h('div', { class: 'grow' }, h('h3', {}, nameOf(target)), h('div', { class: 'muted' }, target.en))));
+    else s.body.append(h('div', { class: 'field', style: { marginTop: '0' } }, h('label', { for: 'req-name' }, 'Asana'), nameIn));
+    s.body.append(
+      h('div', { class: 'field' }, h('label', { for: 'req-text' }, adjust ? 'Change' : 'Details'), textIn),
+      h('div', { class: 'field' }, h('label', {}, adjust ? 'Sketch' : 'Scribble'), pb.wrap),
+      h('div', { class: 'row', style: { marginTop: '12px', justifyContent: 'flex-end' } }, stopBtn, askBtn),
+      status, preview);
+    pb.init(check);
+    check();
+    s.onClose = () => { ctl?.abort(); pb.pad.destroy(); };
+  }, { full: true, title: adjust ? 'Adjust shape' : 'Request an asana' });
+}
+
+function customAsanaSheet(onDone, initial) {
+  openSheet((s) => {
+    const name = h('input', { type: 'text', placeholder: 'e.g. Supta Tadasana', maxlength: 60, autocapitalize: 'words' });
+    const pb = padBlock({ hint: 'Your drawing becomes this asana’s picture and its first scribble.' });
+    const check = () => { saveBtn.disabled = !name.value.trim() || !pb.pad || pb.pad.isEmpty(); };
+    const saveBtn = h('button', { class: 'btn primary', disabled: true, onclick: () => {
+      const c = store.addCustom(name.value.trim(), pb.pad.strokes);
+      rebuildTemplates();
+      s.close();
+      toast('Asana added');
+      onDone?.(asana(c.id));
+    } }, 'Add asana');
+    name.addEventListener('input', check);
+    s.body.append(
+      h('div', { class: 'field', style: { marginTop: '0' } }, h('label', {}, 'Name'), name),
+      h('div', { class: 'field' }, h('label', {}, 'Stick figure'), pb.wrap),
+      h('div', { class: 'row', style: { marginTop: '10px', justifyContent: 'flex-end' } }, saveBtn));
+    pb.init(check);
+    s.onClose = () => pb.pad.destroy();
+  }, { title: 'My own asana' });
+}
+
+
+// ---------------------------------------------------------------- journal
+const jFilter = { tag: null, q: '' };
+const HASH_RE = /(^|[^\p{L}\p{N}_#])#([\p{L}\p{N}_-]{1,40})/gu;
+
+function fmtDay(date) {
+  const d = new Date(date + 'T12:00:00');
+  if (isNaN(d)) return date;
+  const opts = { weekday: 'short', day: 'numeric', month: 'short' };
+  if (d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+  return d.toLocaleDateString([], opts);
+}
+// Note text with its #hashtags turned into tappable links.
+function richText(text, onTag) {
+  const out = [];
+  let last = 0;
+  for (const m of text.matchAll(HASH_RE)) {
+    const start = m.index + m[1].length;
+    if (start > last) out.push(text.slice(last, start));
+    const tag = m[2].toLowerCase();
+    out.push(h('span', { class: 'hash', onclick: (e) => { e.stopPropagation(); onTag(tag); } }, '#' + m[2]));
+    last = start + 1 + m[2].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+const entriesFor = (asanaId) => store.db().journal.filter((e) => e.asanas.includes(asanaId))
+  .sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt - a.updatedAt);
+
+function viewJournal() {
+  const all = [...store.db().journal].sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt - a.updatedAt);
+  const list = h('div', { class: 'cards' });
+  const chips = h('div', { class: 'chips' });
+  const input = h('input', { type: 'search', placeholder: 'Search notes', value: jFilter.q, autocapitalize: 'off', autocomplete: 'off',
+    oninput: () => { jFilter.q = input.value.trim().toLowerCase(); draw(); } });
+
+  function draw() {
+    const counts = new Map();
+    for (const e of all) for (const t of e.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
+    if (jFilter.tag && !counts.has(jFilter.tag)) jFilter.tag = null;
+    const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    chips.replaceChildren(...(tags.length ? [h('button', { class: 'chip' + (jFilter.tag ? '' : ' on'), onclick: () => { jFilter.tag = null; draw(); } }, 'All'),
+      ...tags.map(([t, n]) => h('button', { class: 'chip' + (jFilter.tag === t ? ' on' : ''), onclick: () => { jFilter.tag = jFilter.tag === t ? null : t; draw(); } }, `#${t} ${n}`))] : []));
+    chips.hidden = !tags.length;
+    const shown = all.filter((e) => (!jFilter.tag || e.tags.includes(jFilter.tag)) &&
+      (!jFilter.q || e.text.toLowerCase().includes(jFilter.q) || e.asanas.some((id) => { const a = asana(id); return a && nameOf(a).toLowerCase().includes(jFilter.q); })));
+    list.replaceChildren(...shown.map((e) => {
+      const figs = e.asanas.map(asana).filter(Boolean);
+      return h('div', { class: 'card jcard', onclick: () => go(`#/j/${e.id}`) },
+        h('div', { class: 'jdate' }, fmtDay(e.date)),
+        e.text.trim() ? h('div', { class: 'jtext' }, richText(e.text.trim(), (t) => { jFilter.tag = t; draw(); })) : null,
+        figs.length ? h('div', { class: 'jfigs' }, figs.map((a) =>
+          h('button', { class: 'jfig', 'aria-label': nameOf(a), html: figure(a), onclick: (ev) => { ev.stopPropagation(); asanaSheet(a, route); } }))) : null);
+    }));
+    if (!shown.length) list.append(h('div', { class: 'empty' }, all.length ? 'No notes match.' : [
+      h('h3', {}, 'No notes yet'),
+      h('div', {}, 'Write what you noticed in practice. Tag asanas with a scribble, and add your own #hashtags in the text.')]));
+  }
+  draw();
+
+  app.append(h('div', { class: 'view', style: { position: 'relative' } },
+    h('header', { class: 'top big' }, h('h1', { class: 'grow' }, 'Journal')),
+    all.length ? h('div', { class: 'search' }, icon('search'), input) : null,
+    chips,
+    h('div', { class: 'scroll' }, list),
+    h('button', { class: 'fab', onclick: () => go(`#/j/${store.newEntry().id}`) }, icon('plus'), 'New note'),
+    tabs('journal')));
+}
+
+// Pick an asana by scribbling it (or browsing), used to tag journal notes.
+function scribblePicker(onPick) {
+  openSheet((s) => {
+    s.body.classList.add('flush');
+    const settings = store.db().settings;
+    const cands = h('div', { class: 'cands' });
+    const canvas = h('canvas', { class: 'pad short' });
+    let pad;
+    let results = [];
+    const choose = (a, rank) => {
+      if (settings.learn && !pad.isEmpty() && rank !== 0) { store.addSample(a.id, pad.strokes); rebuildTemplates(); }
+      s.close();
+      onPick(a);
+    };
+    const draw = () => {
+      cands.replaceChildren();
+      if (pad.isEmpty()) { cands.append(h('div', { class: 'hint' }, 'Draw the asana below, or browse')); return; }
+      results.forEach((r, i) => {
+        const a = asana(r.id);
+        if (a) cands.append(h('button', { class: 'cand', onclick: () => choose(a, i) }, figBox(a), h('div', { class: 'nm' }, nameOf(a))));
+      });
+    };
+    const browse = () => {
+      const strokes = pad.strokes.map((st) => st.map((p) => [...p]));
+      s.close();
+      openSheet((b) => {
+        b.body.classList.add('flush');
+        asanaBrowser(b.body, (a) => {
+          if (settings.learn && strokes.length) { store.addSample(a.id, strokes); rebuildTemplates(); }
+          b.close();
+          onPick(a);
+        });
+      }, { full: true, title: 'Choose an asana' });
+    };
+    s.body.append(cands, h('div', { class: 'padwrap', style: { paddingTop: '8px' } }, canvas,
+      h('div', { class: 'padtools left', style: { top: '14px' } }, h('button', { class: 'lbl', onclick: browse }, icon('search'), 'Browse')),
+      h('div', { class: 'padtools', style: { top: '14px' } }, iconBtn('undo', 'Undo stroke', () => pad.undo()), iconBtn('x', 'Clear drawing', () => pad.clear()))));
+    pad = createPad(canvas, (strokes) => { results = strokes.length ? recognize(strokes, templates, 10) : []; draw(); });
+    draw();
+    s.onClose = () => pad.destroy();
+  }, { title: 'Tag an asana' });
+}
+
+function viewNote(entry) {
+  const changed = () => store.touchEntry(entry);
+  const text = h('textarea', { class: 'jarea', placeholder: 'What did you notice today?\nWrite #words for your own tags, like #shoulders or #morning.', 'aria-label': 'Note' });
+  text.value = entry.text;
+  const grow = () => { text.style.height = 'auto'; text.style.height = Math.max(180, text.scrollHeight + 2) + 'px'; };
+  const tagBox = h('div', { class: 'chips', style: { padding: '0', flexWrap: 'wrap' } });
+  const drawTags = () => tagBox.replaceChildren(...(entry.tags.length
+    ? entry.tags.map((t) => h('button', { class: 'chip', onclick: () => { jFilter.tag = t; jFilter.q = ''; go('#/journal'); } }, '#' + t))
+    : [h('div', { class: 'muted small' }, 'None yet. Any #word you type in the note becomes a tag.')]));
+  text.addEventListener('input', () => { entry.text = text.value; changed(); grow(); drawTags(); });
+
+  const date = h('input', { type: 'date', value: entry.date, 'aria-label': 'Date', onchange: () => { if (date.value) { entry.date = date.value; changed(); } } });
+  const figs = h('div', { class: 'samples' });
+  const drawFigs = () => {
+    const valid = entry.asanas.filter((id) => asana(id));
+    figs.replaceChildren(...valid.map((id) => {
+      const a = asana(id);
+      return h('div', { class: 'sample', role: 'button', 'aria-label': nameOf(a), html: figure(a), onclick: () => asanaSheet(a, drawFigs) },
+        h('button', { 'aria-label': 'Remove ' + nameOf(a), html: ICON.x, onclick: (e) => { e.stopPropagation(); entry.asanas = entry.asanas.filter((x) => x !== id); changed(); drawFigs(); } }));
+    }), h('button', { class: 'sample add', 'aria-label': 'Tag an asana', html: ICON.plus, onclick: () => scribblePicker(addAsana) }));
+  };
+  const addAsana = (a) => {
+    if (!entry.asanas.includes(a.id)) { entry.asanas.push(a.id); changed(); }
+    drawFigs();
+  };
+
+  app.append(h('div', { class: 'view' },
+    h('header', { class: 'top' },
+      iconBtn('back', 'Back to journal', () => go('#/journal')),
+      h('h2', { class: 'grow' }, 'Note'),
+      iconBtn('trash', 'Delete note', async () => {
+        if (!await dialog({ title: 'Delete this note?', ok: 'Delete', danger: true })) return;
+        store.deleteEntry(entry.id);
+        go('#/journal');
+      })),
+    h('div', { class: 'scroll jedit' },
+      date,
+      text,
+      h('div', { class: 'field' }, h('label', {}, 'Asanas in this note'), figs),
+      h('div', { class: 'field' }, h('label', {}, 'My hashtags'), tagBox))));
+  drawFigs();
+  drawTags();
+  grow();
+  cleanup = () => { if (!entry.text.trim() && !entry.asanas.length) store.deleteEntry(entry.id); };
+}
+
+// ---------------------------------------------------------------- composer
+function viewEdit(seq) {
+  let cursor = seq.steps.length;
+  let lastResults = [];
+  let pad;
+  const settings = store.db().settings;
+
+  const title = h('input', { class: 'title-input', value: seq.title, maxlength: 80, 'aria-label': 'Sequence title', enterkeyhint: 'done',
+    oninput: () => { seq.title = title.value.trim() || 'Untitled sequence'; store.touch(seq); },
+    onkeydown: (e) => { if (e.key === 'Enter') title.blur(); },
+    onfocus: () => { if (title.value === 'Untitled sequence') title.select(); } });
+  const strip = h('div', { class: 'strip' });
+  const inserting = h('div', { class: 'inserting', style: { display: 'none' } });
+  const cands = h('div', { class: 'cands' });
+  const canvas = h('canvas', { class: 'pad' });
+
+  function drawStrip(scrollToCursor) {
+    strip.replaceChildren();
+    if (!seq.steps.length) {
+      strip.append(h('div', { class: 'strip-hint' }, 'Draw a stick figure in the box below. Tap the matching asana and it joins your sequence here.'));
+    }
+    const caret = h('div', { class: 'caret' });
+    seq.steps.forEach((st, i) => {
+      if (i === cursor) strip.append(caret);
+      const a = asana(st.asana);
+      const marks = [];
+      if (st.note) marks.push(h('i'));
+      if (st.hold != null) marks.push(h('i'));
+      const tile = h('div', { class: 'tile', 'data-id': st.id },
+        h('span', { class: 'num' }, i + 1),
+        marks.length ? h('span', { class: 'dots' }, marks) : null,
+        a ? figBox(a) : h('div', { class: 'figbox' }),
+        h('div', { class: 'nm' }, a ? nameOf(a) : 'Removed asana'));
+      bindTile(tile, st);
+      strip.append(tile);
+    });
+    if (cursor >= seq.steps.length && seq.steps.length) strip.append(caret);
+    const atEnd = cursor >= seq.steps.length;
+    inserting.style.display = atEnd ? 'none' : 'flex';
+    if (!atEnd) inserting.replaceChildren(h('span', {}, `Adding after asana ${cursor}`), h('button', { onclick: () => { cursor = seq.steps.length; drawStrip(true); } }, 'Add at end'));
+    if (scrollToCursor) caret.scrollIntoView?.({ block: 'nearest' });
+  }
+
+  function drawCands() {
+    cands.replaceChildren();
+    if (!pad || pad.isEmpty()) {
+      cands.append(h('div', { class: 'hint' }, 'Matches appear here as you draw'));
+      return;
+    }
+    for (const r of lastResults) {
+      const a = asana(r.id);
+      if (!a) continue;
+      cands.append(h('button', { class: 'cand', onclick: () => pick(a, r) }, figBox(a), h('div', { class: 'nm' }, nameOf(a))));
+    }
+    cands.scrollLeft = 0;
+  }
+
+  function pick(a, result) {
+    const strokes = pad.strokes;
+    const rank = result ? lastResults.indexOf(result) : -1;
+    if (settings.learn && strokes.length && rank !== 0) {
+      store.addSample(a.id, strokes);
+      rebuildTemplates();
+      if (rank === -1) toast('Learned your scribble for ' + nameOf(a));
+    }
+    seq.steps.splice(cursor, 0, store.newStep(a.id));
+    cursor++;
+    store.touch(seq);
+    pad.clear();
+    drawStrip(true);
+  }
+
+  function browse() {
+    openSheet((s) => {
+      s.body.classList.add('flush');
+      const hasInk = !pad.isEmpty();
+      if (hasInk && settings.learn) s.body.append(h('div', { class: 'note', style: { padding: '0 18px 8px' } }, 'Pick the asana you drew — the app will remember your scribble for it.'));
+      s.body.append(h('div', { style: { padding: '0 16px 8px' } },
+        h('button', { class: 'btn small', onclick: () => { s.close(); customAsanaSheet((a) => { if (a) pick(a, null); }); } }, icon('plus'), 'My own asana')));
+      asanaBrowser(s.body, (a) => { s.close(); pick(a, null); });
+    }, { full: true, title: 'Choose an asana' });
+  }
+
+  function stepSheet(st) {
+    const a = asana(st.asana);
+    openSheet((s) => {
+      const idx = () => seq.steps.indexOf(st);
+      const changed = () => { store.touch(seq); drawStrip(); };
+      const holdLabel = h('span');
+      const drawHold = () => { holdLabel.textContent = st.hold == null ? `${settings.hold} s` : `${st.hold} s`; reset.style.visibility = st.hold == null ? 'hidden' : 'visible'; };
+      const bump = (d) => { st.hold = Math.max(5, Math.min(1800, (st.hold ?? settings.hold) + d)); drawHold(); changed(); };
+      const reset = h('button', { class: 'btn small', onclick: () => { st.hold = null; drawHold(); changed(); } }, 'Use default');
+      const sideBtn = (key, label) => h('button', { class: st.side === key ? 'on' : '', onclick: (e) => {
+        st.side = key; changed();
+        e.currentTarget.parentNode.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === e.currentTarget));
+      } }, label);
+      const note = h('input', { type: 'text', value: st.note, maxlength: 80, placeholder: 'e.g. at wall, with chair, heels on block', enterkeyhint: 'done',
+        oninput: () => { st.note = note.value.trim(); changed(); }, onkeydown: (e) => { if (e.key === 'Enter') note.blur(); } });
+      const move = (d) => {
+        const i = idx();
+        const j = i + d;
+        if (j < 0 || j >= seq.steps.length) return;
+        seq.steps.splice(i, 1);
+        seq.steps.splice(j, 0, st);
+        cursor = seq.steps.length;
+        changed();
+        pos.textContent = `Position ${j + 1} of ${seq.steps.length}`;
+      };
+      const pos = h('div', { class: 'muted small' }, `Position ${idx() + 1} of ${seq.steps.length}`);
+      s.body.append(
+        h('div', { class: 'hero' }, a ? figBox(a) : null, h('div', { class: 'grow' }, h('h3', {}, a ? nameOf(a) : 'Removed asana'), a ? h('div', { class: 'muted' }, a.en) : null, pos)),
+        h('div', { class: 'field' }, h('label', {}, 'Hold in timed practice' + (a?.sided ? ' (each side)' : '')),
+          h('div', { class: 'row' }, h('div', { class: 'stepper' }, h('button', { onclick: () => bump(-5), 'aria-label': 'Shorter' }, '−'), holdLabel, h('button', { onclick: () => bump(5), 'aria-label': 'Longer' }, '+')), reset)),
+        a?.sided ? h('div', { class: 'field' }, h('label', {}, 'Sides'), h('div', { class: 'seg' }, sideBtn('both', 'Right then left'), sideBtn('R', 'Right only'), sideBtn('L', 'Left only'))) : null,
+        h('div', { class: 'field' }, h('label', {}, 'Note / props'), note),
+        h('div', { class: 'field menu' },
+          h('div', { class: 'row' },
+            h('button', { class: 'btn grow', onclick: () => move(-1) }, icon('left'), 'Earlier'),
+            h('button', { class: 'btn grow', onclick: () => move(1) }, 'Later', icon('right'))),
+          h('button', { class: 'btn', onclick: () => { cursor = idx() + 1; drawStrip(true); s.close(); } }, icon('insert'), 'Add next asana after this one'),
+          h('button', { class: 'btn', onclick: () => { const i = idx(); seq.steps.splice(i + 1, 0, { ...st, id: store.uid() }); cursor = seq.steps.length; changed(); s.close(); } }, icon('copy'), 'Duplicate'),
+          h('button', { class: 'btn danger', onclick: () => { seq.steps.splice(idx(), 1); cursor = seq.steps.length; changed(); s.close(); } }, icon('trash'), 'Remove from sequence')));
+      drawHold();
+    }, { title: 'Step' });
+  }
+
+  // tap = options, long-press + drag = reorder
+  let drag = null;
+  function bindTile(tile, st) {
+    tile.addEventListener('pointerdown', (e) => {
+      if (drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      const start = [e.clientX, e.clientY];
+      const state = { tile, st, start, active: false, pid: e.pointerId, moved: false };
+      state.timer = setTimeout(() => beginDrag(state, start), 320);
+      drag = state;
+    });
+    tile.addEventListener('click', () => { if (!tile.dataset.dragged) stepSheet(st); delete tile.dataset.dragged; });
+  }
+  function beginDrag(state, at) {
+    state.active = true;
+    const r = state.tile.getBoundingClientRect();
+    state.off = [at[0] - r.left, at[1] - r.top];
+    state.ghost = state.tile.cloneNode(true);
+    state.ghost.classList.add('ghost');
+    state.ghost.style.left = r.left + 'px';
+    state.ghost.style.top = r.top + 'px';
+    document.body.append(state.ghost);
+    state.tile.classList.add('placeholder');
+    state.tile.dataset.dragged = '1';
+    strip.querySelector('.caret')?.remove();
+    navigator.vibrate?.(8);
+  }
+  const onMove = (e) => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    const dx = e.clientX - drag.start[0];
+    const dy = e.clientY - drag.start[1];
+    if (!drag.active) {
+      if (Math.hypot(dx, dy) > 8) { clearTimeout(drag.timer); drag = null; }
+      return;
+    }
+    drag.ghost.style.left = e.clientX - drag.off[0] + 'px';
+    drag.ghost.style.top = e.clientY - drag.off[1] + 'px';
+    const over = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.tile');
+    if (over && over !== drag.tile && over.parentNode === strip) {
+      const r = over.getBoundingClientRect();
+      const before = e.clientX < r.left + r.width / 2;
+      strip.insertBefore(drag.tile, before ? over : over.nextSibling);
+    }
+    const sr = strip.getBoundingClientRect();
+    if (e.clientY < sr.top + 24) strip.scrollTop -= 8;
+    else if (e.clientY > sr.bottom - 24) strip.scrollTop += 8;
+  };
+  const onUp = (e) => {
+    if (!drag || (e.pointerId != null && e.pointerId !== drag.pid)) return;
+    clearTimeout(drag.timer);
+    const state = drag;
+    drag = null;
+    if (!state.active) return;
+    state.ghost.remove();
+    state.tile.classList.remove('placeholder');
+    const order = [...strip.querySelectorAll('.tile')].map((t) => t.dataset.id);
+    seq.steps.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));
+    cursor = seq.steps.length;
+    store.touch(seq);
+    drawStrip();
+    if (e.type === 'pointercancel') delete state.tile.dataset.dragged;
+  };
+  const onTouchMove = (e) => { if (drag?.active) e.preventDefault(); };
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+  strip.addEventListener('touchmove', onTouchMove, { passive: false });
+  strip.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  app.append(h('div', { class: 'view' },
+    h('header', { class: 'top' },
+      iconBtn('back', 'Done', () => go(`#/s/${seq.id}`)),
+      title,
+      h('button', { class: 'btn small primary', onclick: () => go(`#/s/${seq.id}`) }, 'Done')),
+    strip, inserting, cands,
+    h('div', { class: 'padwrap' }, canvas,
+      h('div', { class: 'padtools left' }, h('button', { class: 'lbl', onclick: browse }, icon('search'), 'Browse')),
+      h('div', { class: 'padtools' },
+        iconBtn('undo', 'Undo stroke', () => pad.undo()),
+        iconBtn('x', 'Clear drawing', () => pad.clear())))));
+
+  pad = createPad(canvas, (strokes) => {
+    lastResults = strokes.length ? recognize(strokes, templates, 10) : [];
+    drawCands();
+  });
+  drawStrip();
+  drawCands();
+  cleanup = () => {
+    pad.destroy();
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onUp);
+    drag?.ghost?.remove();
+  };
+}
+
+// ---------------------------------------------------------------- practice
+let audioCtx = null;
+function bell(times = 1) {
+  if (!store.db().settings.sound) return;
+  try {
+    audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx.resume?.();
+    for (let i = 0; i < times; i++) {
+      const t = audioCtx.currentTime + i * 0.55;
+      for (const [freq, gain] of [[660, 0.22], [1320, 0.08], [1985, 0.04]]) {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(gain, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+        osc.connect(g).connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 1.9);
+      }
+    }
+  } catch (e) { /* no audio available */ }
+}
+
+function viewPlay(seq, startTimed) {
+  const steps = expandSteps(seq);
+  if (!steps.length) { go(`#/s/${seq.id}`); return; }
+  let i = 0;
+  let timed = startTimed;
+  let running = false;
+  let remaining = 0;     // ms
+  let lastTick = 0;
+  let finished = false;
+  let wake = null;
+
+  const root = h('div', { class: 'play' });
+  const CIRC = 2 * Math.PI * 42;
+
+  const requestWake = async () => {
+    try { wake = await navigator.wakeLock?.request('screen'); } catch (e) { /* not supported */ }
+  };
+  const onVisible = () => { if (document.visibilityState === 'visible') requestWake(); };
+
+  function show(n, ring = false) {
+    if (n < 0) return;
+    if (n >= steps.length) { finish(); return; }
+    i = n;
+    remaining = holdOf(steps[i].st) * 1000;
+    lastTick = performance.now();
+    if (ring) bell(1);
+    draw();
+  }
+  function finish() {
+    finished = true;
+    running = false;
+    if (timed) bell(2);
+    draw();
+  }
+  function toggleRun() {
+    running = !running;
+    lastTick = performance.now();
+    if (running) { bell(1); requestWake(); }
+    draw();
+  }
+  const exit = () => go(`#/s/${seq.id}`);
+
+  function draw() {
+    root.replaceChildren();
+    const total = steps.length;
+    root.append(h('div', { class: 'ptop' },
+      iconBtn('x', 'Close', exit),
+      h('div', { class: 'mid' }, h('b', {}, seq.title), h('span', {}, finished ? 'Complete' : `${i + 1} / ${total}`)),
+      iconBtn('timer', 'Timed mode', () => { timed = !timed; running = false; remaining = holdOf(steps[Math.min(i, total - 1)].st) * 1000; draw(); toast(timed ? 'Timed mode' : 'Manual mode'); }, timed ? 'on' : '')));
+    root.querySelector('.ptop .iconbtn.on')?.style.setProperty('color', 'var(--accent)');
+    root.append(h('div', { class: 'bar' }, steps.map((_, k) => h('i', { class: k <= i || finished ? 'on' : '' }))));
+
+    if (finished) {
+      root.append(h('div', { class: 'done' },
+        h('div', { class: 'figbox', style: { width: '160px', height: '160px', margin: '0 auto 10px' }, html: figure(builtinById.get('savasana')) }),
+        h('h2', {}, 'Sequence complete'),
+        h('div', { class: 'muted' }, `${validSteps(seq).length} asanas practised`),
+        h('div', { class: 'row' },
+          h('button', { class: 'btn', onclick: () => { finished = false; running = false; show(0); } }, icon('restart'), 'Start again'),
+          h('button', { class: 'btn primary', onclick: exit }, 'Close'))));
+      return;
+    }
+
+    const { st, a, side } = steps[i];
+    root.append(
+      h('div', { class: 'stage' },
+        figBox(a, side === 'L'),
+        h('div', { class: 'tap l', onclick: () => show(i - 1) }),
+        h('div', { class: 'tap r', onclick: () => show(i + 1, timed && running) })),
+      h('div', { class: 'caption' },
+        h('h2', {}, nameOf(a)),
+        h('div', { class: 'en' }, a.en),
+        side ? h('span', { class: 'pill' }, side === 'R' ? 'Right side' : 'Left side') : null,
+        st.note ? h('div', { class: 'nt' }, st.note) : null));
+
+    const clock = timed ? h('button', { class: 'clock', onclick: toggleRun, 'aria-label': running ? 'Pause' : 'Start' },
+      h('span', { html: `<svg class="ring" viewBox="0 0 92 92"><circle class="trk" cx="46" cy="46" r="42"/><circle class="arc" cx="46" cy="46" r="42" stroke-dasharray="${CIRC}" stroke-dashoffset="0"/></svg>` }),
+      h('div', { class: 'inner' }, h('div', { class: 'secs' }), h('div', { class: 'state' }, running ? 'Pause' : 'Start'))) : h('div', { class: 'muted small' }, 'Tap or swipe');
+    root.append(h('div', { class: 'pctl' },
+      h('button', { class: 'nav', disabled: i === 0, 'aria-label': 'Previous', onclick: () => show(i - 1), html: ICON.back }),
+      clock,
+      h('button', { class: 'nav', 'aria-label': 'Next', onclick: () => show(i + 1, timed && running), html: ICON.next })));
+    paintClock();
+  }
+
+  function paintClock() {
+    const secs = root.querySelector('.secs');
+    if (!secs) return;
+    const full = holdOf(steps[i].st) * 1000;
+    const s = Math.ceil(remaining / 1000);
+    secs.textContent = s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : s;
+    root.querySelector('.arc').setAttribute('stroke-dashoffset', (CIRC * (1 - remaining / full)).toFixed(1));
+  }
+
+  const ticker = setInterval(() => {
+    if (!timed || !running || finished) return;
+    const now = performance.now();
+    remaining -= now - lastTick;
+    lastTick = now;
+    if (remaining <= 0) show(i + 1, i + 1 < steps.length);
+    else paintClock();
+  }, 200);
+
+  // swipe + keyboard
+  let sx = null;
+  root.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  root.addEventListener('touchend', (e) => {
+    if (sx == null || finished) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    sx = null;
+    if (Math.abs(dx) > 60) { e.preventDefault(); show(dx < 0 ? i + 1 : i - 1, dx < 0 && timed && running); }
+  });
+  const onKey = (e) => {
+    if (finished) return;
+    if (e.key === 'ArrowRight') show(i + 1, timed && running);
+    else if (e.key === 'ArrowLeft') show(i - 1);
+    else if (e.key === ' ' && timed) { e.preventDefault(); toggleRun(); }
+  };
+  window.addEventListener('keydown', onKey);
+  document.addEventListener('visibilitychange', onVisible);
+  requestWake();
+
+  app.append(root);
+  show(0);
+  cleanup = () => {
+    clearInterval(ticker);
+    window.removeEventListener('keydown', onKey);
+    document.removeEventListener('visibilitychange', onVisible);
+    wake?.release?.().catch(() => {});
+  };
+}
+
+// ---------------------------------------------------------------- settings
+async function exportBackup() {
+  const text = store.exportJSON();
+  const name = `yoga-practice-journal-${new Date().toISOString().slice(0, 10)}.json`;
+  if (EMBED) {
+    const downloads = await window.claude.use('downloads').catch(() => null);
+    if (!downloads) { toast('Saving files isn’t available here'); return; }
+    try { await downloads.save({ filename: name, data: text }); } catch (e) { if (e?.code !== 'cancelled' && e?.code !== 'declined') toast('The backup wasn’t saved'); }
+    return;
+  }
+  const file = new File([text], name, { type: 'application/json' });
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = h('a', { href: URL.createObjectURL(file), download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
+function importBackup() {
+  const input = h('input', { type: 'file', accept: '.json,application/json', style: { display: 'none' } });
+  input.addEventListener('change', async () => {
+    const file = input.files[0];
+    input.remove();
+    if (!file) return;
+    let text;
+    try { text = await file.text(); JSON.parse(text); } catch (e) { toast('That file could not be read'); return; }
+    const apply = (mode) => {
+      try { store.importJSON(text, mode); rebuildTemplates(); toast('Backup imported'); route(); } catch (e) { toast(e.message); }
+    };
+    menuSheet('Import backup', [
+      { icon: 'plus', label: 'Add to what is on this phone', run: () => apply('merge') },
+      { icon: 'restart', label: 'Replace everything on this phone', danger: true, run: async () => {
+        if (await dialog({ title: 'Replace everything?', text: 'Sequences and scribbles on this phone will be overwritten by the backup.', ok: 'Replace', danger: true })) apply('replace');
+      } },
+    ]);
+  });
+  document.body.append(input);
+  input.click();
+}
+
+function viewSettings() {
+  const d = store.db();
+  const s = d.settings;
+  const sw = (key) => {
+    const el = h('button', { class: 'switch' + (s[key] ? ' on' : ''), role: 'switch', 'aria-checked': String(!!s[key]), onclick: () => { s[key] = !s[key]; store.save(); el.classList.toggle('on', s[key]); el.setAttribute('aria-checked', String(s[key])); } });
+    return el;
+  };
+  const holdLabel = h('span', {}, s.hold + ' s');
+  const bump = (n) => { s.hold = Math.max(5, Math.min(600, s.hold + n)); store.save(); holdLabel.textContent = s.hold + ' s'; };
+  const sampleCount = Object.values(d.samples).reduce((n, l) => n + l.length, 0);
+  const item = (t, desc, control) => h('div', { class: 'item' }, h('div', { class: 'grow' }, h('div', { class: 't' }, t), desc ? h('div', { class: 'd' }, desc) : null), control);
+
+  app.append(h('div', { class: 'view' },
+    h('header', { class: 'top big' }, h('h1', {}, 'Settings')),
+    h('div', { class: 'scroll' },
+      h('div', { class: 'group' },
+        item('Default hold', 'Used in timed practice unless a step sets its own', h('div', { class: 'stepper' }, h('button', { onclick: () => bump(-5), 'aria-label': 'Shorter' }, '−'), holdLabel, h('button', { onclick: () => bump(5), 'aria-label': 'Longer' }, '+'))),
+        item('Bell', 'Chime when the asana changes in timed practice', sw('sound')),
+        item('Learn from my picks', 'When you choose an asana that was not the first match, remember that scribble', sw('learn'))),
+      h('div', { class: 'group' },
+        item('Export backup', 'Save all sequences, notes and scribbles to a file', h('button', { class: 'btn small', onclick: exportBackup }, icon('up'), 'Export')),
+        item('Import backup', 'Restore from a file you exported', h('button', { class: 'btn small', onclick: importBackup }, icon('down'), 'Import')),
+        item('Forget my scribbles', `${sampleCount} saved scribble${sampleCount === 1 ? '' : 's'}`, h('button', { class: 'btn small danger', disabled: !sampleCount, onclick: async () => {
+          if (!await dialog({ title: 'Forget all scribbles?', text: 'Sequences and your own asanas are kept. Matching goes back to the built-in outlines.', ok: 'Forget', danger: true })) return;
+          d.samples = {}; store.save(); rebuildTemplates(); route();
+        } }, 'Forget'))),
+      h('div', { class: 'note' }, store.backendName() === 'cloud'
+        ? 'Your sequences, journal notes and scribbles are saved privately to your Claude account in this artifact, so they follow you to any device where you open it. Nobody you share the link with can see them.'
+        : EMBED ? 'You’re not signed in to Claude here, so changes stay in this browser only. Export a backup to keep them.'
+        : 'Your sequences, journal notes and scribbles are stored only on this device. Nothing is uploaded. Deleting the app from the Home Screen or clearing website data erases them, so export a backup now and then.'),
+      h('div', { class: 'note' }, `Yoga Practice Journal ${VERSION} · ${ASANAS.length} asanas · works offline once installed.`)),
+    tabs('settings')));
+}
+
+// ---------------------------------------------------------------- boot
+// The studio whiteboard class, added as an example the first time the app opens.
+const STARTER = ['adho_mukha_virasana', 'virasana', 'supta_virasana', 'virasana', 'adho_mukha_virasana', 'adho_mukha_svanasana_hands_wall',
+  'tadasana', 'uttanasana', 'urdhva_hastasana', 'eka_pada_swastikasana', 'hanumanasana', 'parsvottanasana_blocks', 'utthita_trikonasana',
+  'ardha_chandrasana', 'utthita_parsvakonasana_block', 'utkatasana', 'adho_mukha_svanasana_hands_wall', 'padangusthasana',
+  'uttanasana_head_support', 'vrksasana', 'adho_mukha_svanasana_hands_wall', 'adho_mukha_vrksasana', 'salamba_sirsasana',
+  'salamba_sarvangasana', 'adho_mukha_virasana', 'janu_sirsasana', 'paschimottanasana', 'eka_pada_pavanamuktasana', 'viparita_karani', 'savasana'];
+
+async function boot() {
+  app.replaceChildren(h('div', { class: 'empty', style: { margin: 'auto' } }, 'Opening your journal…'));
+  if (EMBED) {
+    let warned = false;
+    const backend = await connectCloud({ onError: () => { if (!warned) { warned = true; toast('Couldn’t save to your Claude account. Your next change will try again.'); } } }).catch(() => null);
+    if (backend) {
+      try {
+        await backend.read(); // reachable: use it
+        store.useBackend(backend);
+      } catch (e) {
+        toast('Your saved journal couldn’t be reached, so changes stay in this browser for now.');
+      }
+    }
+  }
+  await store.load();
+  if (EMBED && store.isFresh()) {
+    const seq = store.newSequence('Studio class (whiteboard)');
+    seq.steps = STARTER.map((id) => store.newStep(id));
+    store.touch(seq);
+  }
+  rebuildTemplates();
+  route();
+  ai.getSample().then((s) => document.body.classList.toggle('ai', !!s));
+}
+boot();
+navigator.storage?.persist?.().catch(() => {});
+if (!EMBED && 'serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Offline support unavailable', e));
+}
+// Debug handle for automated checks.
+window.__ypj = { store, recognize: (strokes) => recognize(strokes, templates, 10), templates: () => templates };
+
+})();
+
+}
+</script>

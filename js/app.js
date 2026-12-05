@@ -3,8 +3,13 @@ import { poseSVG, poseStrokes, strokesSVG } from './figure.js';
 import { toCloud, mirrorCloud, distance, recognize } from './recognizer.js';
 import { createPad } from './pad.js';
 import * as store from './store.js';
+import * as ai from './ai.js';
+import { connect as connectCloud } from './cloud.js';
 
-const VERSION = '1.6.0';
+const VERSION = '1.7.0';
+// Inside a Claude artifact viewer: data lives in the person's Claude account,
+// screens are switched in memory, and Claude can draw new figures.
+const EMBED = !!window.claude?.use;
 const app = document.getElementById('app');
 const layer = document.getElementById('layer');
 
@@ -51,6 +56,7 @@ const ICON = {
   right: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   insert: svg('<path d="M12 8v8M8 12h8"/><rect x="3.5" y="3.5" width="17" height="17" rx="4"/>'),
   restart: svg('<path d="M5 12a7 7 0 1 0 2.2-5.1"/><path d="M5 4v4h4"/>'),
+  spark: svg('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5"/>'),
   note: svg('<path d="M6 3h9l4 4v14H6z"/><path d="M9 8h4M9 12h7M9 16h7"/>'),
 };
 const icon = (name) => h('span', { class: 'ic', html: ICON[name] });
@@ -126,9 +132,15 @@ function dialog({ title, text, input, ok = 'OK', danger = false }) {
 
 // ---------------------------------------------------------------- library
 const builtinById = new Map(ASANAS.map((a) => [a.id, a]));
-const customAsanas = () => store.db().custom.map((c) => ({ id: c.id, name: c.name, en: 'My asana', cat: 'custom', sided: false, strokes: c.strokes }));
-const allAsanas = () => [...ASANAS, ...customAsanas()];
-const asana = (id) => builtinById.get(id) ?? customAsanas().find((c) => c.id === id);
+// A built-in asana with any shape change the person asked Claude for.
+const effective = (a) => { const p = store.db().poses?.[a.id]; return p ? { ...a, pose: p, adjusted: true } : a; };
+const customAsanas = () => store.db().custom.map((c) => ({
+  id: c.id, name: c.name, en: c.en || 'My asana', custom: true, made: !!c.pose,
+  cat: c.pose && ai.CATS.includes(c.cat) ? c.cat : 'custom', sided: !!c.sided, strokes: c.strokes, pose: c.pose,
+}));
+const allAsanas = () => [...ASANAS.map(effective), ...customAsanas()];
+const asana = (id) => { const b = builtinById.get(id); return b ? effective(b) : customAsanas().find((c) => c.id === id); };
+const shapesChanged = () => { figCache.clear(); seedTemplates = null; rebuildTemplates(); };
 const nameOf = (a) => store.db().names[a.id] || a.name;
 
 const figCache = new Map();
@@ -153,7 +165,7 @@ function buildSeeds() {
     const m = mirrorCloud(cloud);
     if (distance(cloud, m) > 1.2) seedTemplates.push({ id, cloud: m, weight });
   };
-  for (const a of ASANAS) {
+  for (const a of ASANAS.map(effective)) {
     // Prop versions are matched only with their wall, chair or rope drawn,
     // so a plain scribble still finds the plain asana first.
     // In a close call the plain asana wins: a lone line could be a leg or a wall.
@@ -169,8 +181,11 @@ function rebuildTemplates() {
   const user = [];
   const d = store.db();
   for (const c of d.custom) {
-    const cloud = toCloud(c.strokes);
-    if (cloud) user.push({ id: c.id, cloud, weight: 0.85 });
+    const outlines = c.pose ? [poseStrokes(c.pose, { head: true, props: !!c.pose.props }), poseStrokes(c.pose, { head: false, props: !!c.pose.props })] : [c.strokes];
+    for (const strokes of outlines) {
+      const cloud = toCloud(strokes);
+      if (cloud) user.push({ id: c.id, cloud, weight: c.pose ? 1 : 0.85 });
+    }
   }
   const known = new Set(allAsanas().map((a) => a.id));
   for (const [id, list] of Object.entries(d.samples)) {
@@ -185,7 +200,10 @@ function rebuildTemplates() {
 
 // ---------------------------------------------------------------- router
 let cleanup = null;
+let memHash = '';
+const currentHash = () => (EMBED ? memHash : location.hash);
 function go(hash) {
+  if (EMBED) { memHash = hash; route(); return; }
   if (location.hash === hash) route();
   else location.hash = hash;
 }
@@ -193,7 +211,7 @@ function route() {
   cleanup?.();
   cleanup = null;
   layer.replaceChildren();
-  const [, view = '', id, extra] = location.hash.split('/');
+  const [, view = '', id, extra] = currentHash().split('/');
   const seq = id ? store.getSequence(id) : null;
   const entry = view === 'j' && id ? store.getEntry(id) : null;
   app.replaceChildren();
@@ -206,7 +224,7 @@ function route() {
   else if (view === 'settings') viewSettings();
   else viewHome();
 }
-window.addEventListener('hashchange', route);
+if (!EMBED) window.addEventListener('hashchange', route);
 
 function tabs(active) {
   const tab = (key, hash, ic, label) => h('button', { class: active === key ? 'on' : '', onclick: () => go(hash) }, icon(ic), label);
@@ -361,7 +379,12 @@ function asanaBrowser(container, onPick) {
     const list = allAsanas().filter((a) => (cat === 'all' || a.cat === cat) &&
       (!q || nameOf(a).toLowerCase().includes(q) || a.name.toLowerCase().includes(q) || a.en.toLowerCase().includes(q)));
     grid.replaceChildren();
-    if (!list.length) { grid.append(h('div', { class: 'empty' }, 'No asana matches “' + q + '”.')); return; }
+    if (!list.length) {
+      const typed = input.value.trim();
+      grid.append(h('div', { class: 'empty' }, h('div', {}, 'No asana matches “' + typed + '”.'),
+        h('button', { class: 'btn primary ai-only', style: { marginTop: '14px' }, onclick: () => requestSheet({ name: typed, onDone: draw }) }, icon('spark'), 'Ask Claude to draw it')));
+      return;
+    }
     for (const [k, label] of CATEGORIES) {
       const items = list.filter((a) => a.cat === k);
       if (!items.length) continue;
@@ -380,6 +403,7 @@ function asanaBrowser(container, onPick) {
 function viewAsanas() {
   const view = h('div', { class: 'view' },
     h('header', { class: 'top big' }, h('h1', { class: 'grow' }, 'Asanas'),
+      h('button', { class: 'btn small ai-only', onclick: () => requestSheet({ onDone: () => browser.redraw() }) }, icon('spark'), 'Request'),
       h('button', { class: 'btn small', onclick: () => customAsanaSheet(() => browser.redraw()) }, icon('plus'), 'My own')));
   const browser = asanaBrowser(view, (a) => asanaSheet(a, () => browser.redraw()));
   view.append(tabs('asanas'));
@@ -407,7 +431,7 @@ function asanaSheet(a, onChange) {
       samplesBox.replaceChildren(...(list.length ? list.map((strokes, i) =>
         h('div', { class: 'sample', html: strokesSVG(strokes) },
           h('button', { 'aria-label': 'Delete scribble', html: ICON.x, onclick: () => { store.removeSample(a.id, i); rebuildTemplates(); drawSamples(); onChange?.(); } })))
-        : [h('div', { class: 'muted small' }, a.pose ? 'None yet — the app is matching against the illustration’s outline.' : 'None yet — the app is matching against your drawing above.')]));
+        : [h('div', { class: 'muted small' }, builtin ? 'None yet — the app is matching against the illustration’s outline.' : 'None yet — the app is matching against your drawing above.')]));
     };
     const pb = padBlock({ hint: 'Draw this asana the way you would scribble it, then save. A few samples make matching more reliable.' });
     const saveBtn = h('button', { class: 'btn primary', disabled: true, onclick: () => {
@@ -419,25 +443,37 @@ function asanaSheet(a, onChange) {
       toast('Scribble saved');
     } }, 'Save scribble');
     const title = h('h3', {}, nameOf(a));
+    const builtin = builtinById.has(a.id);
+    const hero = figBox(a);
     const notes = entriesFor(a.id);
     const noteList = h('div', { class: 'nlist' },
       notes.map((e) => h('button', { class: 'nrow', onclick: () => { s.close(); go(`#/j/${e.id}`); } },
         h('b', {}, fmtDay(e.date)), h('span', {}, e.text.trim() || 'No text'))),
       h('button', { class: 'btn small', style: { alignSelf: 'flex-start' }, onclick: () => { const e = store.newEntry({ asanas: [a.id] }); s.close(); go(`#/j/${e.id}`); } }, icon('plus'), 'Write a note'));
     s.body.append(
-      h('div', { class: 'hero' }, figBox(a), h('div', { class: 'grow' }, title, h('div', { class: 'muted' }, a.en),
-        a.sided ? h('div', { class: 'muted small' }, 'Practised on both sides') : null)),
-      h('div', { class: 'row', style: { marginTop: '12px' } },
+      h('div', { class: 'hero' }, hero, h('div', { class: 'grow' }, title, h('div', { class: 'muted' }, a.en),
+        a.sided ? h('div', { class: 'muted small' }, 'Practised on both sides') : null,
+        a.adjusted ? h('div', { class: 'muted small' }, 'Shape adjusted by Claude') : a.made ? h('div', { class: 'muted small' }, 'Drawn by Claude') : null)),
+      h('div', { class: 'row wrap', style: { marginTop: '12px' } },
+        a.pose ? h('button', { class: 'btn small ai-only', onclick: () => requestSheet({ asana: asana(a.id), onDone: () => { s.close(); asanaSheet(asana(a.id), onChange); onChange?.(); } }) }, icon('spark'), 'Adjust shape') : null,
+        a.adjusted ? h('button', { class: 'btn small', onclick: async () => {
+          if (!await dialog({ title: 'Restore the original shape?', text: 'Claude’s adjustment will be removed.', ok: 'Restore' })) return;
+          store.setPose(a.id, null);
+          shapesChanged();
+          s.close();
+          asanaSheet(asana(a.id), onChange);
+          onChange?.();
+        } }, icon('restart'), 'Original shape') : null,
         h('button', { class: 'btn small', onclick: async () => {
-          const name = await dialog({ title: 'Rename asana', text: a.pose ? `Standard name: ${a.name}. Leave empty to restore it.` : '', input: nameOf(a), ok: 'Save' });
+          const name = await dialog({ title: 'Rename asana', text: builtin ? `Standard name: ${a.name}. Leave empty to restore it.` : '', input: nameOf(a), ok: 'Save' });
           if (name == null) return;
-          if (a.pose) { if (!name || name === a.name) delete d.names[a.id]; else d.names[a.id] = name; }
+          if (builtin) { if (!name || name === a.name) delete d.names[a.id]; else d.names[a.id] = name; }
           else if (name) d.custom.find((c) => c.id === a.id).name = name;
           store.save();
           title.textContent = nameOf(asana(a.id));
           onChange?.();
         } }, icon('type'), 'Rename'),
-        !a.pose ? h('button', { class: 'btn small danger', onclick: async () => {
+        !builtin ? h('button', { class: 'btn small danger', onclick: async () => {
           const ok = await dialog({ title: 'Delete this asana?', text: 'It will also disappear from any sequence that uses it.', ok: 'Delete', danger: true });
           if (!ok) return;
           store.removeCustom(a.id);
@@ -453,6 +489,116 @@ function asanaSheet(a, onChange) {
     pb.init((strokes) => { saveBtn.disabled = !strokes.length; });
     s.onClose = () => pb.pad.destroy();
   }, { title: 'Asana' });
+}
+
+// Ask Claude to draw a new asana, or to adjust the shape of one.
+function requestSheet({ asana: target = null, name: startName = '', onDone } = {}) {
+  const adjust = !!target;
+  openSheet((s) => {
+    let ctl = null;
+    let result = null;
+    const nameIn = h('input', { type: 'text', id: 'req-name', value: startName, maxlength: 60, autocapitalize: 'words', placeholder: 'e.g. Bharadvajasana on a chair' });
+    const textIn = h('textarea', { class: 'jarea', id: 'req-text', style: { minHeight: '96px', marginTop: '0' },
+      placeholder: adjust ? 'What should change? e.g. “the bent leg folds under the thigh”, “torso folds forward”, “add a block under the hand”' : 'How is it done? Props, which leg, where the hands go. Optional.' });
+    const pb = padBlock({ hint: adjust ? 'Optional: sketch how it should look.' : 'Optional: scribble it, and Claude will follow your drawing.' });
+    const status = h('div', { class: 'reqstatus', hidden: true });
+    const preview = h('div', { class: 'reqresult', hidden: true });
+    const askBtn = h('button', { class: 'btn primary' }, icon('spark'), adjust ? 'Ask Claude to adjust it' : 'Ask Claude to draw it');
+    const stopBtn = h('button', { class: 'btn', hidden: true, onclick: () => ctl?.abort() }, 'Stop');
+    const check = () => { askBtn.disabled = !!ctl || (adjust ? !textIn.value.trim() && pb.pad.isEmpty() : !nameIn.value.trim()); };
+    nameIn.addEventListener('input', check);
+    textIn.addEventListener('input', check);
+
+    function showResult(r) {
+      result = r;
+      preview.hidden = false;
+      preview.replaceChildren();
+      const fig = h('div', { class: 'figbox', html: poseSVG(r.pose) });
+      if (adjust) {
+        preview.append(h('div', { class: 'compare' },
+          h('div', {}, h('div', { class: 'figbox', html: figure(target) }), h('div', { class: 'muted small' }, 'Now')),
+          h('div', { class: 'arrow', html: ICON.right }),
+          h('div', {}, fig, h('div', { class: 'muted small' }, 'Claude’s version'))));
+      } else {
+        preview.append(h('div', { class: 'compare' }, h('div', { style: { gridColumn: '1 / -1' } }, fig)));
+      }
+      if (r.note) preview.append(h('p', { class: 'muted small' }, String(r.note)));
+      let save;
+      if (adjust) {
+        save = h('button', { class: 'btn primary' }, 'Use this shape');
+        save.onclick = () => {
+          store.setPose(target.id, r.pose);
+          shapesChanged();
+          toast('Shape updated');
+          s.close();
+          onDone?.();
+        };
+      } else {
+        const nm = h('input', { type: 'text', id: 'req-final-name', value: String(r.name || nameIn.value).slice(0, 60), maxlength: 60 });
+        const en = h('input', { type: 'text', id: 'req-final-en', value: String(r.en || '').slice(0, 80), maxlength: 80 });
+        const cat = h('select', { id: 'req-cat' }, CATEGORIES.filter(([k]) => k !== 'custom').map(([k, label]) => h('option', { value: k, selected: k === r.cat }, label)));
+        const sided = h('input', { type: 'checkbox', id: 'req-sided' });
+        sided.checked = !!r.sided;
+        preview.append(
+          h('div', { class: 'field' }, h('label', { for: 'req-final-name' }, 'Name'), nm),
+          h('div', { class: 'field' }, h('label', { for: 'req-final-en' }, 'English'), en),
+          h('div', { class: 'field row wrap' }, h('div', { class: 'grow' }, h('label', { for: 'req-cat' }, 'Group'), cat),
+            h('label', { class: 'check', for: 'req-sided' }, sided, 'Both sides')));
+        save = h('button', { class: 'btn primary' }, 'Add to library');
+        save.onclick = () => {
+          if (!nm.value.trim()) { nm.focus(); return; }
+          const c = store.addMadeAsana({ name: nm.value.trim(), en: en.value.trim(), cat: cat.value, sided: sided.checked, pose: r.pose });
+          shapesChanged();
+          toast('Added ' + c.name);
+          s.close();
+          onDone?.();
+          asanaSheet(asana(c.id), onDone);
+        };
+      }
+      preview.append(h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '12px' } },
+        h('button', { class: 'btn', onclick: run }, 'Try again'), save));
+      preview.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+    }
+
+    async function run() {
+      ctl = new AbortController();
+      check();
+      stopBtn.hidden = false;
+      status.hidden = false;
+      status.textContent = 'Claude is drawing. This usually takes under a minute.';
+      preview.hidden = true;
+      try {
+        const scribble = pb.pad.isEmpty() ? null : await ai.scribbleImage(pb.pad.strokes);
+        const opts = { signal: ctl.signal, onText: () => { status.textContent = 'Claude is drawing. Almost there.'; } };
+        const r = adjust
+          ? await ai.requestAdjust({ name: nameOf(target), en: target.en, pose: target.pose, change: textIn.value.trim(),
+              current: await ai.poseImage(target.pose).catch(() => null), scribble }, opts)
+          : await ai.requestNew({ name: nameIn.value.trim(), details: textIn.value.trim(), scribble }, opts);
+        status.hidden = true;
+        showResult(r);
+      } catch (e) {
+        const msg = ai.errorText(e);
+        status.hidden = !msg;
+        status.textContent = msg;
+      } finally {
+        ctl = null;
+        stopBtn.hidden = true;
+        check();
+      }
+    }
+    askBtn.onclick = run;
+
+    if (adjust) s.body.append(h('div', { class: 'hero' }, figBox(target), h('div', { class: 'grow' }, h('h3', {}, nameOf(target)), h('div', { class: 'muted' }, target.en))));
+    else s.body.append(h('div', { class: 'field', style: { marginTop: '0' } }, h('label', { for: 'req-name' }, 'Asana'), nameIn));
+    s.body.append(
+      h('div', { class: 'field' }, h('label', { for: 'req-text' }, adjust ? 'Change' : 'Details'), textIn),
+      h('div', { class: 'field' }, h('label', {}, adjust ? 'Sketch' : 'Scribble'), pb.wrap),
+      h('div', { class: 'row', style: { marginTop: '12px', justifyContent: 'flex-end' } }, stopBtn, askBtn),
+      status, preview);
+    pb.init(check);
+    check();
+    s.onClose = () => { ctl?.abort(); pb.pad.destroy(); };
+  }, { full: true, title: adjust ? 'Adjust shape' : 'Request an asana' });
 }
 
 function customAsanaSheet(onDone, initial) {
@@ -1017,6 +1163,12 @@ function viewPlay(seq, startTimed) {
 async function exportBackup() {
   const text = store.exportJSON();
   const name = `yoga-practice-journal-${new Date().toISOString().slice(0, 10)}.json`;
+  if (EMBED) {
+    const downloads = await window.claude.use('downloads').catch(() => null);
+    if (!downloads) { toast('Saving files isn’t available here'); return; }
+    try { await downloads.save({ filename: name, data: text }); } catch (e) { if (e?.code !== 'cancelled' && e?.code !== 'declined') toast('The backup wasn’t saved'); }
+    return;
+  }
   const file = new File([text], name, { type: 'application/json' });
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; }
@@ -1074,17 +1226,49 @@ function viewSettings() {
           if (!await dialog({ title: 'Forget all scribbles?', text: 'Sequences and your own asanas are kept. Matching goes back to the built-in outlines.', ok: 'Forget', danger: true })) return;
           d.samples = {}; store.save(); rebuildTemplates(); route();
         } }, 'Forget'))),
-      h('div', { class: 'note' }, 'Your sequences, journal notes and scribbles are stored only on this device. Nothing is uploaded. Deleting the app from the Home Screen or clearing website data erases them, so export a backup now and then.'),
+      h('div', { class: 'note' }, store.backendName() === 'cloud'
+        ? 'Your sequences, journal notes and scribbles are saved privately to your Claude account in this artifact, so they follow you to any device where you open it. Nobody you share the link with can see them.'
+        : EMBED ? 'You’re not signed in to Claude here, so changes stay in this browser only. Export a backup to keep them.'
+        : 'Your sequences, journal notes and scribbles are stored only on this device. Nothing is uploaded. Deleting the app from the Home Screen or clearing website data erases them, so export a backup now and then.'),
       h('div', { class: 'note' }, `Yoga Practice Journal ${VERSION} · ${ASANAS.length} asanas · works offline once installed.`)),
     tabs('settings')));
 }
 
 // ---------------------------------------------------------------- boot
-store.load();
-rebuildTemplates();
-route();
+// The studio whiteboard class, added as an example the first time the app opens.
+const STARTER = ['adho_mukha_virasana', 'virasana', 'supta_virasana', 'virasana', 'adho_mukha_virasana', 'adho_mukha_svanasana_hands_wall',
+  'tadasana', 'uttanasana', 'urdhva_hastasana', 'eka_pada_swastikasana', 'hanumanasana', 'parsvottanasana_blocks', 'utthita_trikonasana',
+  'ardha_chandrasana', 'utthita_parsvakonasana_block', 'utkatasana', 'adho_mukha_svanasana_hands_wall', 'padangusthasana',
+  'uttanasana_head_support', 'vrksasana', 'adho_mukha_svanasana_hands_wall', 'adho_mukha_vrksasana', 'salamba_sirsasana',
+  'salamba_sarvangasana', 'adho_mukha_virasana', 'janu_sirsasana', 'paschimottanasana', 'eka_pada_pavanamuktasana', 'viparita_karani', 'savasana'];
+
+async function boot() {
+  app.replaceChildren(h('div', { class: 'empty', style: { margin: 'auto' } }, 'Opening your journal…'));
+  if (EMBED) {
+    let warned = false;
+    const backend = await connectCloud({ onError: () => { if (!warned) { warned = true; toast('Couldn’t save to your Claude account. Your next change will try again.'); } } }).catch(() => null);
+    if (backend) {
+      try {
+        await backend.read(); // reachable: use it
+        store.useBackend(backend);
+      } catch (e) {
+        toast('Your saved journal couldn’t be reached, so changes stay in this browser for now.');
+      }
+    }
+  }
+  await store.load();
+  if (EMBED && store.isFresh()) {
+    const seq = store.newSequence('Studio class (whiteboard)');
+    seq.steps = STARTER.map((id) => store.newStep(id));
+    store.touch(seq);
+  }
+  rebuildTemplates();
+  route();
+  ai.getSample().then((s) => document.body.classList.toggle('ai', !!s));
+}
+boot();
 navigator.storage?.persist?.().catch(() => {});
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+if (!EMBED && 'serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Offline support unavailable', e));
 }
 // Debug handle for automated checks.

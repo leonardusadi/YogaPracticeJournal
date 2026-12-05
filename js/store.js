@@ -1,5 +1,7 @@
-// Everything the app remembers lives in this browser's localStorage, on the
-// device. Nothing is sent anywhere.
+// Everything the app remembers. On the installed web app it lives in this
+// browser's localStorage, on the device, and nothing is sent anywhere. The
+// Claude artifact version swaps in a backend that keeps it in the person's
+// own private space of the artifact's store (see useBackend).
 
 const KEY = 'ypj.v1';
 const MAX_SAMPLES = 8;
@@ -7,29 +9,47 @@ const MAX_SAMPLES = 8;
 const blank = () => ({
   sequences: [],
   samples: {},      // asanaId -> [strokes, ...]
-  custom: [],       // [{ id, name, strokes }]
+  custom: [],       // [{ id, name, strokes }] drawn, or [{ id, name, en, cat, sided, pose }] made by Claude
+  poses: {},        // built-in asanaId -> adjusted pose (shape changes requested from Claude)
   names: {},        // asanaId -> renamed title
   journal: [],      // [{ id, date, text, asanas: [asanaId], tags: [word], createdAt, updatedAt }]
   settings: { sort: 'edited', hold: 30, learn: true, sound: true },
 });
 
 let data = blank();
+let fresh = false;
 const listeners = new Set();
 
-export function load() {
-  try {
+const localBackend = {
+  name: 'local',
+  async read() {
     const raw = localStorage.getItem(KEY);
-    if (raw) data = { ...blank(), ...JSON.parse(raw) };
+    return raw ? JSON.parse(raw) : null;
+  },
+  write(d) { localStorage.setItem(KEY, JSON.stringify(d)); },
+};
+let backend = localBackend;
+export const useBackend = (b) => { backend = b; };
+export const backendName = () => backend.name;
+
+// Resolves once saved data is in memory. `isFresh()` is true when nothing
+// had ever been saved here.
+export async function load() {
+  try {
+    const stored = await backend.read();
+    fresh = !stored;
+    if (stored) data = { ...blank(), ...stored };
     data.settings = { ...blank().settings, ...data.settings };
   } catch (e) {
     console.warn('Could not read saved data', e);
   }
   return data;
 }
+export const isFresh = () => fresh;
 
 export function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify(data));
+    backend.write(data);
   } catch (e) {
     console.warn('Could not save', e);
     return false;
@@ -133,6 +153,19 @@ export function addCustom(name, strokes) {
   save();
   return c;
 }
+export function addMadeAsana(a) {
+  const c = { id: 'c_' + uid(), name: a.name, en: a.en, cat: a.cat, sided: !!a.sided, pose: a.pose };
+  data.custom.push(c);
+  save();
+  return c;
+}
+export function setPose(asanaId, pose) {
+  if (pose) data.poses[asanaId] = pose;
+  else delete data.poses[asanaId];
+  const c = data.custom.find((x) => x.id === asanaId);
+  if (c && pose) c.pose = pose;
+  save();
+}
 export function removeCustom(id) {
   data.custom = data.custom.filter((c) => c.id !== id);
   delete data.samples[id];
@@ -161,6 +194,7 @@ export function importJSON(text, mode) {
       for (const smp of list) if (!seen.has(JSON.stringify(smp)) && mine.length < MAX_SAMPLES) mine.push(smp);
     }
     data.names = { ...(incoming.names ?? {}), ...data.names };
+    data.poses = { ...(incoming.poses ?? {}), ...data.poses };
   }
   save();
   return data;
