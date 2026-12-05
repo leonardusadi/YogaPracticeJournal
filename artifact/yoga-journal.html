@@ -1353,8 +1353,11 @@ function importJSON(text, mode) {
   if (mode === 'replace') {
     data = { ...blank(), ...incoming, settings: { ...blank().settings, ...incoming.settings } };
   } else {
+    // Skip sequences already here: same id, or same title and asanas.
+    const sig = (s) => s.title + '|' + (s.steps ?? []).map((st) => st.asana).join(',');
     const have = new Set(data.sequences.map((s) => s.id));
-    for (const s of incoming.sequences) if (!have.has(s.id)) data.sequences.push(s);
+    const same = new Set(data.sequences.map(sig));
+    for (const s of incoming.sequences) if (!have.has(s.id) && !same.has(sig(s))) data.sequences.push(s);
     const haveC = new Set(data.custom.map((c) => c.id));
     for (const c of incoming.custom ?? []) if (!haveC.has(c.id)) data.custom.push(c);
     const haveJ = new Set(data.journal.map((e) => e.id));
@@ -1713,7 +1716,7 @@ const { connect: connectCloud } = __m_cloud;
 
 
 
-const VERSION = '1.7.0';
+const VERSION = '1.7.1';
 // Inside a Claude artifact viewer: data lives in the person's Claude account,
 // screens are switched in memory, and Claude can draw new figures.
 const EMBED = !!window.claude?.use;
@@ -2964,10 +2967,17 @@ async function boot() {
     }
   }
   await store.load();
-  if (EMBED && store.isFresh()) {
-    const seq = store.newSequence('Studio class (whiteboard)');
-    seq.steps = STARTER.map((id) => store.newStep(id));
-    store.touch(seq);
+  // Add the whiteboard class once, on both versions. A flag stops it
+  // coming back after it is deleted; the title check avoids a second copy.
+  const settings = store.db().settings;
+  if (!settings.starterAdded) {
+    if (!store.db().sequences.some((x) => x.title === 'Studio class (whiteboard)')) {
+      const seq = store.newSequence('Studio class (whiteboard)');
+      seq.steps = STARTER.map((id) => store.newStep(id));
+      store.touch(seq);
+    }
+    settings.starterAdded = true;
+    store.save();
   }
   rebuildTemplates();
   route();

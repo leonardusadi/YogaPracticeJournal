@@ -6,7 +6,7 @@ import * as store from './store.js';
 import * as ai from './ai.js';
 import { connect as connectCloud } from './cloud.js';
 
-const VERSION = '1.7.0';
+const VERSION = '1.7.1';
 // Inside a Claude artifact viewer: data lives in the person's Claude account,
 // screens are switched in memory, and Claude can draw new figures.
 const EMBED = !!window.claude?.use;
@@ -1257,10 +1257,17 @@ async function boot() {
     }
   }
   await store.load();
-  if (EMBED && store.isFresh()) {
-    const seq = store.newSequence('Studio class (whiteboard)');
-    seq.steps = STARTER.map((id) => store.newStep(id));
-    store.touch(seq);
+  // Add the whiteboard class once, on both versions. A flag stops it
+  // coming back after it is deleted; the title check avoids a second copy.
+  const settings = store.db().settings;
+  if (!settings.starterAdded) {
+    if (!store.db().sequences.some((x) => x.title === 'Studio class (whiteboard)')) {
+      const seq = store.newSequence('Studio class (whiteboard)');
+      seq.steps = STARTER.map((id) => store.newStep(id));
+      store.touch(seq);
+    }
+    settings.starterAdded = true;
+    store.save();
   }
   rebuildTemplates();
   route();

@@ -182,8 +182,11 @@ export function importJSON(text, mode) {
   if (mode === 'replace') {
     data = { ...blank(), ...incoming, settings: { ...blank().settings, ...incoming.settings } };
   } else {
+    // Skip sequences already here: same id, or same title and asanas.
+    const sig = (s) => s.title + '|' + (s.steps ?? []).map((st) => st.asana).join(',');
     const have = new Set(data.sequences.map((s) => s.id));
-    for (const s of incoming.sequences) if (!have.has(s.id)) data.sequences.push(s);
+    const same = new Set(data.sequences.map(sig));
+    for (const s of incoming.sequences) if (!have.has(s.id) && !same.has(sig(s))) data.sequences.push(s);
     const haveC = new Set(data.custom.map((c) => c.id));
     for (const c of incoming.custom ?? []) if (!haveC.has(c.id)) data.custom.push(c);
     const haveJ = new Set(data.journal.map((e) => e.id));
